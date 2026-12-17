@@ -507,6 +507,24 @@ body.climbing #app,body.climbing #dock{opacity:0;pointer-events:none}
 .ul-row small{display:block;margin-top:4px;font:400 18px/1.1 var(--fell);color:var(--mist)}
 .ul-row em{display:block;margin-top:6px;font:700 10px var(--display);letter-spacing:.16em;text-transform:uppercase;font-style:normal;color:var(--gold2)}
 .ul-act{display:flex;gap:8px;margin-top:12px}.ul-act .btn{flex:1;--h:40px}
+
+/* rarity frames */
+.picon.r2,.picon.r3,.picon.r4,.picon.r5,.picon.r6{border-color:var(--rc)}
+.picon.r1{--rc:#d26a3c}.picon.r2{--rc:#d98ae8}.picon.r3{--rc:#ff7a45}.picon.r4{--rc:#ffa63d}.picon.r5{--rc:#ffd968}.picon.r6{--rc:#fff1cf}
+.picon.r1{border-color:#8f6520}
+.picon.r5{box-shadow:inset 0 0 0 2px #000,0 0 14px rgba(255,217,104,.45)}
+.picon.r6{box-shadow:inset 0 0 0 2px #000,0 0 18px rgba(255,241,207,.7);animation:r6 2.4s steps(6) infinite}
+@keyframes r6{50%{box-shadow:inset 0 0 0 2px #000,0 0 28px rgba(255,214,120,.95)}}
+.rgroup{margin-top:10px}
+.rband{display:inline-block;margin:4px 0 6px;padding:2px 8px;font:700 10px var(--display);letter-spacing:.2em;text-transform:uppercase;color:#120a04;background:var(--c)}
+.icell{border-color:color-mix(in srgb,var(--c,#d8ae55) 35%,transparent)}
+.icell.on{border-color:var(--c,#d8ae55)}
+.tbtn{border-color:color-mix(in srgb,var(--c,#d8ae55) 30%,transparent)}
+.tbtn b{color:var(--c,#ffe9b0)}
+.tbtn.on{border-color:var(--c,#d8ae55)}
+.unlock{border-color:var(--c,#d8ae55)}
+.unlock .ul-k{color:var(--c,#d8ae55)}
+.ul-title{flex:none;max-width:52%;font:400 28px/1 var(--fell);color:var(--c)}
 </style>
 </head>
 <body>
@@ -537,9 +555,9 @@ const TIERS = [
   {n: 'Snuffed',        p: 0,   c: '#6b7396', e: '⬛', d: 'No answer in time.'},
   {n: 'Spark',          p: 10,  c: '#d26a3c', e: '🟫', d: 'The answer most people give first.'},
   {n: 'Flare',          p: 15,  c: '#d98ae8', e: '🟪', d: 'Feels clever, but plenty of people think of it.'},
-  {n: 'Flame',          p: 30,  c: '#ff7a45', e: '🟥', d: 'A good, solid answer.'},
-  {n: 'Blaze',          p: 60,  c: '#ffa63d', e: '🟧', d: 'Few people think of it.'},
-  {n: 'Furnace',        p: 85,  c: '#ffd968', e: '🟨', d: 'Rare, and right.'},
+  {n: 'Firebrand',      p: 30,  c: '#ff7a45', e: '🟥', d: 'A good, solid answer.'},
+  {n: 'Flamethrower',   p: 60,  c: '#ffa63d', e: '🟧', d: 'Few people think of it.'},
+  {n: 'Fiery Furnace',  p: 85,  c: '#ffd968', e: '🟨', d: 'Rare, and right.'},
   {n: 'Pillar of Fire', p: 100, c: '#fff1cf', e: '🔥', d: 'The deepest cut in the record.'}
 ];
 const CATS = {S: 'Scripture', H: 'Church history', A: 'Apologetics', T: 'Theology and languages'};
@@ -848,7 +866,7 @@ const Snd = (() => {
       if (t === 1) { crackle(0, 7, .13); tone(1760, 0, .05, .05, 'square'); tone(2637, .06, .07, .045, 'square'); return; }
       if (t === 2) { tone(420, 0, .48, .05, 'square', 1800); whoosh(.48, .22, .3, 3500, 900, 1); arp([1568, 1319, 1047], .5, .06, .07, .05); tone(880, .8, .5, .05, 'square', 180); crackle(.7, 6, .05); return; }
       if (t === 3) { whoosh(0, .6, .16, 300, 1900, .7); crackle(.05, 4, .07); arp([523, 659, 784], .05, .07, .12, .06); return; }
-      if (t === 4) { roar(0, 1.8, .26, 180, 700); crackle(.1, 10, .08); tone(130.8, 0, .9, .16, 'triangle'); arp([523, 659, 784, 1047], .05, .08, .14, .06); return; }
+      if (t === 4) { whoosh(0, .25, .3, 5000, 1500, 1.2); boom(.05, .32); roar(.25, 1.8, .26, 180, 700); crackle(.1, 10, .08); tone(130.8, 0, .9, .16, 'triangle'); arp([523, 659, 784, 1047], .05, .08, .14, .06); return; }
       if (t === 5) {
         boom(0, .3); roar(.3, 2.2, .28, 900, 1400); roar(.45, 2, .22, 700, 1200); crackle(.3, 16, .09);
         arp([392, 523, 659, 784, 1047, 1319], .05, .06, .12, .06); arp([392, 523, 659, 784], .5, 0, .6, .035, 'sawtooth');
@@ -957,8 +975,10 @@ const Sky = (() => {
     lo.width = w; lo.height = h; cv.width = w * PX; cv.height = h * PX; cv.style.width = W + 'px'; cv.style.height = H + 'px';
     world.width = w + 2 * M; world.height = WH; wx.setTransform(1, 0, 0, 1, M, 0); wins = []; torches = []; sparks = [];
     Y = a => Math.round(WH - 1 - a * (WH - 1));
-    const NAVE = Math.max(w * .62, 60), TOW = Math.max(w * .24, 34), SB = .5, SA = .8;
-    hw = a => a < .16 ? NAVE : a < .22 ? NAVE + (TOW - NAVE) * (a - .16) / .06 : a < SB ? TOW : a < SA ? TOW * .86 * (1 - (a - SB) / (SA - SB)) : -1;
+    /* the church steps in five times, with a straight stretch after each step, then the spire */
+    const NAVE = Math.max(w * .62, 60), Wd = k => Math.max(w * k, 120 * k), TOW = Wd(.31), SB = .6, SA = .82;
+    const ST = [[0, NAVE], [.12, NAVE], [.15, Wd(.46)], [.22, Wd(.46)], [.245, Wd(.38)], [.33, Wd(.38)], [.355, Wd(.31)], [.46, Wd(.31)], [.485, Wd(.25)], [.6, Wd(.25)], [.62, Wd(.2)], [SA, 0]];
+    hw = a => { if (a > SA) return -1; for (let i = 1; i < ST.length; i++) if (a <= ST[i][0]) { const [a0, h0] = ST[i - 1], [a1, h1] = ST[i]; return h0 + (h1 - h0) * (a - a0) / (a1 - a0); } return -1; };
     // sky, dithered
     const WW = w + 2 * M, img = wx.createImageData(WW, WH), d = img.data;
     for (let y = 0; y < WH; y++) { const a = 1 - y / WH, c = skyAt(a); for (let x = 0; x < WW; x++) { const i = (y * WW + x) * 4, k = ((x + y) & 1) ? 4 : -4, n = ((x * 13 + y * 7) % 5) - 2; d[i] = c[0] + k + n; d[i + 1] = c[1] + k + n; d[i + 2] = c[2] + k + n; d[i + 3] = 255; } }
@@ -974,7 +994,7 @@ const Sky = (() => {
     const p2r = Math.round(w * .16), p2x = Math.round(w * 1.02), p2y = Y(.83);
     for (let y = -p2r; y <= p2r; y++) for (let x = -p2r; x <= 0; x++) { const dd = Math.hypot(x, y); if (dd <= p2r) px(dd > p2r - 2 ? '#3a5aff' : ((x * 3 + y * 5) % 17 === 0 ? '#2a3ad0' : '#101860'), p2x + x, p2y + y); }
     // clouds
-    for (let i = 0; i < Math.max(8, (w + 2 * M) / 22); i++) { const a = rnd(.24, .62), x = rnd(-M - 10, w + M), y = Y(a), n = ri(3, 6); for (let k = 0; k < n; k++) { const bx = x + k * 5, br = ri(3, 6); for (let yy = -br; yy <= 0; yy++) for (let xx = -br; xx <= br; xx++) if (xx * xx + yy * yy <= br * br) px(yy > -2 ? '#9a8ac8' : '#d8cdf0', bx + xx, y + yy); } }
+    for (let i = 0; i < Math.max(8, (w + 2 * M) / 22); i++) { const a = rnd(.3, .72), x = rnd(-M - 10, w + M), y = Y(a), n = ri(3, 6); for (let k = 0; k < n; k++) { const bx = x + k * 5, br = ri(3, 6); for (let yy = -br; yy <= 0; yy++) for (let xx = -br; xx <= br; xx++) if (xx * xx + yy * yy <= br * br) px(yy > -2 ? '#9a8ac8' : '#d8cdf0', bx + xx, y + yy); } }
     // dusk city behind the church
     for (let x = -M; x < w + M; x += ri(5, 11)) {
       const bw = ri(5, 10), top = Y(rnd(.13, .24));
@@ -985,7 +1005,7 @@ const Sky = (() => {
     // the church itself, row by row
     for (let y = 0; y < WH; y++) {
       const a = 1 - y / WH, half = hw(a); if (half < 0) continue;
-      const L = Math.round(C - half), Rr = Math.round(C + half), spire = a >= SB, roof = a >= .16 && a < .22;
+      const L = Math.round(C - half), Rr = Math.round(C + half), spire = a >= SB, roof = !spire && hw(a) - hw(a + .004) > .05;
       const th = spire ? 4 : 6;
       // back wall blocks inside
       for (let x = Math.max(-M, L + th); x < Math.min(w + M, Rr - th); x++) {
@@ -1019,35 +1039,36 @@ const Sky = (() => {
     for (let x = 4 - M; x < w + M - 4; x += 14) { if (Math.abs(x + 5 - C) < aw / 2 + 14) continue; px('#4a2c12', x, gy - 7, 11, 1); px('#9a6430', x, gy - 6, 11, 2); px('#c08040', x, gy - 6, 11, 1); px('#3a2410', x + 1, gy - 4, 1, 4); px('#3a2410', x + 9, gy - 4, 1, 4); px('#5a3a1a', x + 10, gy - 11, 1, 5); }
     for (const s of [-1, 1]) for (const k of [.385, .5]) {
       const x = Math.round(C + s * w * k) - 3;
-      for (let y = Y(.15); y < gy; y++) { px(y % 6 === 5 ? '#3a3048' : '#7a6e8a', x, y, 7, 1); px('#a89cb8', x + 1, y); px('#4a4058', x + 5, y); }
-      block(x - 2, Y(.15), 11, 4, '#9a8eaa', '#2a2030', '#c8bcd8'); block(x - 2, gy - 4, 11, 4, '#9a8eaa', '#2a2030', '#c8bcd8');
+      for (let y = Y(.12); y < gy; y++) { px(y % 6 === 5 ? '#3a3048' : '#7a6e8a', x, y, 7, 1); px('#a89cb8', x + 1, y); px('#4a4058', x + 5, y); }
+      block(x - 2, Y(.12), 11, 4, '#9a8eaa', '#2a2030', '#c8bcd8'); block(x - 2, gy - 4, 11, 4, '#9a8eaa', '#2a2030', '#c8bcd8');
     }
     // hanging lamps in the nave
-    for (const s of [-1, 1]) { const x = Math.round(C + s * w * .2); px('#2a2230', x, Y(.16), 1, Y(.1) - Y(.16)); px('#d8a040', x - 2, Y(.1), 5, 3); torches.push({x, y: Y(.1) + 4}); }
+    for (const s of [-1, 1]) { const x = Math.round(C + s * w * .2); px('#2a2230', x, Y(.125), 1, Y(.1) - Y(.125)); px('#d8a040', x - 2, Y(.1), 5, 3); torches.push({x, y: Y(.1) + 4}); }
     // windows that improve as you climb
     const lw = Math.max(7, Math.round(w * .022)) | 1;
     for (const s of [-1, 1]) {
-      lancet(Math.round(C + s * w * .33 - lw / 2), Y(.13), lw, Y(.035) - Y(.13), 0);
-      lancet(Math.round(C + s * w * .44 - lw / 2), Y(.12), lw, Y(.045) - Y(.12), 0);
-      lancet(Math.round(C + s * TOW * .55 - lw / 2), Y(.3), lw, Y(.235) - Y(.3), 1);
-      lancet(Math.round(C + s * TOW * .55 - lw / 2), Y(.39), lw + 2, Y(.32) - Y(.39), 2);
+      lancet(Math.round(C + s * w * .33 - lw / 2), Y(.11), lw, Y(.035) - Y(.11), 0);
+      lancet(Math.round(C + s * w * .44 - lw / 2), Y(.105), lw, Y(.045) - Y(.105), 0);
+      lancet(Math.round(C + s * w * .17 - lw / 2), Y(.21), lw, Y(.16) - Y(.21), 1);
+      lancet(Math.round(C + s * w * .33 - lw / 2), Y(.205), lw, Y(.165) - Y(.205), 1);
+      lancet(Math.round(C + s * Wd(.2) - (lw + 2) / 2), Y(.32), lw + 2, Y(.26) - Y(.32), 2);
     }
-    lancet(Math.round(C - lw / 2), Y(.38), lw, Y(.32) - Y(.38), 2);
-    rose(C, Y(.585), Math.max(9, Math.round(TOW * .5)));
-    flameWin(C, Y(.69), Math.max(6, Math.round(TOW * .3)));
-    // wooden floors with ladders up the tower
-    let side = 1;
-    for (const a of [.22, .31, .4, .5]) {
-      const y = Y(a), half = hw(a) - 6;
+    lancet(Math.round(C - lw / 2), Y(.215), lw, Y(.16) - Y(.215), 1);
+    lancet(Math.round(C - lw / 2), Y(.325), lw, Y(.265) - Y(.325), 2);
+    rose(C, Y(.545), Math.max(9, Math.round(Wd(.25) * .6)));
+    flameWin(C, Y(.665), Math.max(6, Math.round(Wd(.2) * .42)));
+    // wooden floors with ladders between them
+    let side = 1, prev = gy;
+    for (const a of [.15, .245, .355, .485, .6]) {
+      const y = Y(a), half = hw(a + .002) - 6;
       for (let x = Math.round(C - half); x < C + half; x++) px((x % 4) ? '#8a5a2a' : '#5a3a18', x, y, 1, 2);
       px('#3a220c', Math.round(C - half), y + 2, Math.round(half * 2), 1);
-      const lx0 = Math.round(C + side * half * .7), top = y, bot = Y(a - .09);
-      for (let yy = top; yy < bot; yy++) { px('#7a4e22', lx0, yy); px('#7a4e22', lx0 + 4, yy); if (yy % 3 === 0) px('#a06a30', lx0, yy, 5, 1); }
-      side = -side;
+      if (a > .15) { const lx0 = Math.round(C + side * half * .7); for (let yy = y; yy < prev; yy++) { px('#7a4e22', lx0, yy); px('#7a4e22', lx0 + 4, yy); if (yy % 3 === 0) px('#a06a30', lx0, yy, 5, 1); } side = -side; }
+      prev = y;
       torches.push({x: Math.round(C - half + 3), y: y - 10}, {x: Math.round(C + half - 3), y: y - 10});
     }
     // the belfry: bells, beams and open louvers to the sky
-    const by = Y(.47);
+    const by = Y(.44);
     px('#4a2e12', C - TOW + 6, by - 2, TOW * 2 - 12, 3);
     for (const s of [-1, 1]) {
       const bx = Math.round(C + s * TOW * .45), rows = [2, 3, 4, 4, 5, 5, 6, 7, 8];
@@ -1055,9 +1076,15 @@ const Sky = (() => {
       rows.forEach((rw, i) => px(i < 2 ? '#fff0b0' : i > 6 ? '#8a5a14' : '#d8a238', bx - rw, by + 4 + i, rw * 2 + 1, 1));
       px('#5a3a0c', bx, by + 13, 1, 2);
     }
-    for (const s of [-1, 1]) { const x0 = s < 0 ? Math.round(C - TOW) : Math.round(C + TOW - 6); for (let yy = Y(.48); yy < Y(.42); yy++) px(yy % 3 ? '#0e0a1c' : '#4a3a5a', x0, yy, 6, 1); }
+    for (const s of [-1, 1]) { const x0 = s < 0 ? Math.round(C - TOW) : Math.round(C + TOW - 6); for (let yy = Y(.45); yy < Y(.39); yy++) px(yy % 3 ? '#0e0a1c' : '#4a3a5a', x0, yy, 6, 1); }
+    // pinnacles on the outer corner of every step
+    for (const a of [.12, .22, .33, .46]) for (const s of [-1, 1]) {
+      const x = Math.round(C + s * hw(a - .001)) - (s > 0 ? 3 : 0), y = Y(a);
+      for (let k = 0; k < 16; k++) { const ww = Math.max(1, 4 - Math.floor(k / 4)); px(k % 3 ? '#3a7a74' : '#2a5e5a', x + (4 - ww) / 2, y - k, ww, 1); }
+      px('#f2c040', x + 1, y - 18, 1, 2); px('#4a3e58', x - 1, y, 6, 2);
+    }
     // cross on the apex
-    const ay = Y(.8);
+    const ay = Y(SA);
     px('#2a1e10', C - 1, ay - 24, 3, 25); px('#f2c040', C, ay - 24, 1, 24); px('#2a1e10', C - 6, ay - 18, 13, 3); px('#f2c040', C - 5, ay - 17, 11, 1);
     torches.push({x: C, y: ay - 18, big: true});
     // birds and the astronaut start somewhere
@@ -1066,7 +1093,7 @@ const Sky = (() => {
   }
   function newBird(any) {
     const dir = R() < .5 ? 1 : -1;
-    return {x: any ? rnd(0, w) : dir > 0 ? -8 : w + 8, y: Y(rnd(.17, .44)), vx: dir * rnd(10, 20), ph: R() * 6, n: ri(1, 3)};
+    return {x: any ? rnd(0, w) : dir > 0 ? -8 : w + 8, y: Y(rnd(.2, .56)), vx: dir * rnd(10, 20), ph: R() * 6, n: ri(1, 3)};
   }
   const BIRD = [['x...x', '.x.x.', '..x..'], ['.....', 'xx.xx', '..x..'], ['..x..', '.x.x.', 'x...x']];
   const ASTRO = ['...wwww...', '..wwwwww..', '..wvvvcw..', '..wvvvvw..', 'pp.wwww...', 'pwwwwwwww.', 'pwwwwwwwwo', 'p.wwwwww..', '...ww.ww..', '...ww.ww..', '...gg.gg..'];
@@ -1134,6 +1161,7 @@ const Sky = (() => {
     topFor: d => Math.round((WH - h) * (1 - cam(d))), rowOf: a => Y(a), get rows() { return h; }};
 })();
 window.lampPreview = v => setHeat(v, true);
+window.lampFX = (t, x, y) => FX.play(t, x, y);
 function setHeat(v, instant) {
   Sky.heat.target = v;
   if (instant) { Sky.heat.shown = v; lastDeg = v; Gauge.set(v); paintHud(v); }
@@ -1314,7 +1342,7 @@ const FX = (() => {
   const cv = h('canvas', {id: 'fx', 'aria-hidden': 'true'}); document.body.append(cv);
   const cx = cv.getContext('2d'), lo = document.createElement('canvas'), lx = lo.getContext('2d'), PX = 4;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let w = 0, hh = 0, raf = 0, last = 0; const P = [], E = [];
+  let w = 0, hh = 0, raf = 0, last = 0; const P = [], E = [], F = [];
   function size() { w = Math.ceil(innerWidth / PX); hh = Math.ceil(innerHeight / PX); lo.width = w; lo.height = hh; cv.width = w * PX; cv.height = hh * PX; }
   addEventListener('resize', size); size();
   const FIRE = [[255, 255, 235], [255, 238, 140], [255, 176, 50], [238, 92, 28], [150, 36, 20], [50, 30, 30]];
@@ -1322,19 +1350,77 @@ const FX = (() => {
   const FLARE = [[255, 240, 255], [255, 120, 220], [176, 84, 236], [100, 96, 110], [50, 50, 56]];
   const SMOKE = [[110, 112, 128], [70, 72, 84], [30, 30, 36]];
   const GOLD = [[255, 250, 210], [255, 214, 100], [216, 150, 40], [120, 70, 10]];
-  const BLUE = [[230, 240, 255], [120, 170, 255], [60, 90, 220], [20, 30, 90]];
   const R = (a, b) => a + Math.random() * (b - a);
   function ramp(pal, t) { t = Math.min(.999, Math.max(0, t || 0)); const i = Math.min(pal.length - 1, t * (pal.length - 1)), a = pal[Math.floor(i)], b = pal[Math.ceil(i)], k = i - Math.floor(i); return [0, 1, 2].map(j => Math.round(a[j] + (b[j] - a[j]) * k)); }
+  /* heat palettes for pixel fire, 0 (cold) to 36 (white-hot), after the classic Doom fire */
+  function heatPal(stops) { const out = []; for (let i = 0; i <= 36; i++) { const c = ramp(stops, 1 - i / 36); out.push([c[0], c[1], c[2], Math.min(1, i / 10)]); } return out; }
+  const HP = {
+    fire: heatPal([[255, 255, 240], [255, 236, 140], [255, 184, 56], [238, 110, 24], [190, 56, 14], [110, 24, 10], [40, 10, 8]]),
+    gold: heatPal([[255, 255, 255], [255, 250, 210], [255, 226, 120], [240, 170, 50], [180, 90, 20], [80, 30, 10]]),
+    holy: heatPal([[255, 255, 255], [255, 255, 236], [255, 240, 180], [255, 200, 90], [230, 120, 40], [120, 40, 20]])
+  };
   function add(o) { P.push(Object.assign({vx: 0, vy: 0, g: 0, drag: 1, s: 1, grow: 0, pal: FIRE}, o, {max: o.life})); }
   function emit(dur, fn, draw) { E.push({t: 0, dur, fn, draw}); kick(); }
+  /* pixel fire: flame tongues from animated value noise, drawn straight into a pixel buffer.
+     dir 'up' | 'down' | 'right' | 'left'. len is how far it reaches, span how wide the base is.
+     shape 'column' narrows as it rises; 'jet' flares out like a flamethrower. */
+  const PERM = new Uint8Array(512); { const a = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } for (let i = 0; i < 512; i++) PERM[i] = a[i & 255]; }
+  const hsh = (x, y) => PERM[(PERM[x & 255] + y) & 255] / 255;
+  function noise(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hsh(xi, yi), b = hsh(xi + 1, yi), c = hsh(xi, yi + 1), d = hsh(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  function fire(o) {
+    const f = Object.assign({t: -(o.delay || 0), dur: 1.5, dir: 'up', pal: HP.fire, shape: 'column', grow: .25, seed: Math.random() * 100, speed: 3.2}, o);
+    f.span = Math.max(3, Math.round(f.span)); f.len = Math.max(6, Math.round(f.len)); F.push(f); kick(); return f;
+  }
+  function stepFire(f, dt) { f.t += dt; return f.t < f.dur + .5; }
+  let buf = null, bd = null;
+  function drawFire(f) {
+    if (f.t < 0) return;
+    const {span, len, pal} = f, half = span / 2, x0 = Math.round(f.x), y0 = Math.round(f.y), jet = f.shape === 'jet';
+    const reach = Math.min(1, f.t / f.grow), out = f.t > f.dur ? (f.t - f.dur) / .5 : 0, amp = Math.min(1, f.t / .12) * (1 - out);
+    const L = Math.round(len * reach), T = f.t * f.speed;
+    const wide = jet ? span * 1.6 : span, hw = wide / 2;
+    for (let v = 0; v < L; v++) {
+      const vn = v / len, lift = vn - out; // as it ends the flame lifts off its base
+      if (lift < 0) continue;
+      const pil = f.shape === 'pillar', wv = jet ? (.45 + vn * 1.1) * (1 - Math.pow(vn, 3) * .6) : pil ? .85 + vn * .25 + Math.sin(v * .2 - T) * .06 : (1 - vn * .55);
+      for (let uu = -Math.ceil(hw); uu <= Math.ceil(hw); uu++) {
+        const un = uu / half / wv; if (un < -1.2 || un > 1.2) continue;
+        const n = noise(uu * .32 + f.seed, v * .18 - T) * .65 + noise(uu * .7 + f.seed * 2, v * .4 - T * 1.7) * .35;
+        if (reach < 1 && v > L - n * 10) continue;
+        const base = (1 - Math.pow(Math.abs(un), pil ? 3 : 2)) * (pil ? 1 - Math.pow(vn, 8) : Math.pow(1 - vn, jet ? .6 : .8));
+        const val = (base * (pil ? 1.5 : 1.35) - n * (pil ? .5 : .35 + vn * .9)) * amp;
+        if (val <= .05) continue;
+        const k = Math.min(36, Math.round(val * 36)); if (k < 2) continue;
+        let X, Y;
+        if (f.dir === 'up') { X = x0 + uu; Y = y0 - v; }
+        else if (f.dir === 'down') { X = x0 + uu; Y = y0 + v; }
+        else if (f.dir === 'right') { X = x0 + v; Y = y0 + uu; }
+        else { X = x0 - v; Y = y0 + uu; }
+        if (X < 0 || Y < 0 || X >= w || Y >= hh) continue;
+        const c = pal[k], i = (Y * w + X) * 4, a = c[3];
+        bd[i] = Math.min(255, bd[i] + c[0] * a); bd[i + 1] = Math.min(255, bd[i + 1] + c[1] * a); bd[i + 2] = Math.min(255, bd[i + 2] + c[2] * a); bd[i + 3] = Math.min(255, bd[i + 3] + 255 * a);
+      }
+    }
+  }
   function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
   function loop(now) {
-    raf = 0; const dt = Math.min(.05, (now - last) / 1000); last = now;
+    raf = 0; const dt = Math.min(.08, (now - last) / 1000); last = now;
     for (let i = E.length - 1; i >= 0; i--) { const e = E[i]; e.t += dt; if (e.t > e.dur) { E.splice(i, 1); continue; } e.fn(e, dt); }
-    lx.clearRect(0, 0, w, hh); lx.globalCompositeOperation = 'lighter';
+    if (F.length) {
+      if (!buf || buf.width !== w || buf.height !== hh) { buf = lx.createImageData(w, hh); bd = buf.data; } else bd.fill(0);
+      for (let i = F.length - 1; i >= 0; i--) { if (!stepFire(F[i], dt)) { F.splice(i, 1); continue; } drawFire(F[i]); }
+      lx.putImageData(buf, 0, 0);
+    } else lx.clearRect(0, 0, w, hh);
+    for (const e of E) if (e.under) e.under(e);
+    lx.globalCompositeOperation = 'lighter';
     for (let i = P.length - 1; i >= 0; i--) {
       const p = P[i]; p.life -= dt; if (p.life <= 0) { P.splice(i, 1); continue; }
       p.vy += p.g * dt; p.vx *= p.drag; p.vy *= p.drag; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.floor && p.y > p.floor) { p.y = p.floor; p.vy *= -.45; p.vx *= .7; }
       const t = 1 - p.life / p.max, c = ramp(p.pal, t), s = Math.max(1, Math.round(p.s * (1 + t * p.grow)));
       lx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, (p.life / p.max) * 2.2)})`;
       lx.fillRect(Math.round(p.x - s / 2), Math.round(p.y - s / 2), s, s);
@@ -1342,10 +1428,10 @@ const FX = (() => {
     lx.globalCompositeOperation = 'source-over';
     for (const e of E) if (e.draw) e.draw(e);
     cx.clearRect(0, 0, cv.width, cv.height); cx.imageSmoothingEnabled = false; cx.drawImage(lo, 0, 0, w * PX, hh * PX);
-    if (P.length || E.length) kick();
+    if (P.length || E.length || F.length) kick();
   }
-  // a pipe in the wall that slides out, then spits fire
-  function nozzle(side, y, delay, dur) {
+  // a pipe in the wall that slides out, then breathes a sideways jet of pixel fire
+  function nozzle(side, y, delay, dur, reach, pal) {
     const draw = e => {
       const k = Math.min(1, Math.max(0, (e.t - delay) / .22)) * Math.min(1, Math.max(0, (e.dur - e.t) / .25)), len = Math.round(9 * k);
       if (!len) return;
@@ -1354,57 +1440,146 @@ const FX = (() => {
       lx.fillStyle = '#7a7488'; lx.fillRect(x, y - 3, len, 6);
       lx.fillStyle = '#b8b2c8'; lx.fillRect(x, y - 3, len, 1);
       lx.fillStyle = '#3a3444'; lx.fillRect(side < 0 ? x + len - 2 : x, y - 4, 2, 8);
-      if (e.t > delay + .25 && e.t < e.dur - .25) { lx.fillStyle = '#ffe9a0'; lx.fillRect(side < 0 ? x + len : x - 1, y - 2, 1, 4); }
     };
-    emit(dur, (e, dt) => {
-      if (e.t < delay + .25 || e.t > e.dur - .3) return;
-      const x0 = side < 0 ? 10 : w - 10, n = Math.round(260 * dt);
-      for (let i = 0; i < n; i++) add({x: x0, y: y + R(-1.5, 1.5), vx: -side * w * R(.5, .72), vy: R(-14, 14), drag: .975, g: -30, life: R(.45, .85), s: 2, grow: 2.6});
-      if (Math.random() < .5) add({x: x0, y, vx: -side * R(60, 120), vy: R(-30, -8), g: 40, life: R(.4, .8), pal: SPARK});
-    }, draw);
+    emit(dur, (e) => { if (e.t > delay + .25 && e.t < e.dur - .3 && Math.random() < .4) add({x: side < 0 ? 10 : w - 10, y, vx: -side * R(60, 140), vy: R(-30, -8), g: 40, life: R(.4, .8), pal: SPARK}); }, draw);
+    fire({dir: side < 0 ? 'right' : 'left', x: side < 0 ? 9 : w - 9, y, span: 18, len: w * (reach || .55), dur: dur - delay - .55, delay: delay + .25, pal: pal || HP.fire, shape: 'jet', grow: .2, speed: 6});
   }
-  function wall(dur, rate, hi) {
-    emit(dur, (e, dt) => {
-      const fade = Math.min(1, (e.dur - e.t) / .4), n = Math.round(w * rate * dt * fade);
-      for (let i = 0; i < n; i++) add({x: R(0, w), y: hh + 2, vx: R(-6, 6), vy: -R(hi * .5, hi), g: 0, drag: .99, life: R(.5, 1.1), s: 3, grow: 1.4});
+  // a small iron brazier on the floor at the edge of the screen
+  function brazier(x, dur) {
+    emit(dur, () => {}, e => {
+      const k = Math.min(1, e.t / .15) * Math.min(1, (e.dur - e.t) / .3), b = hh - Math.round(6 * k);
+      lx.fillStyle = '#1a1424'; lx.fillRect(x - 8, b, 16, 6); lx.fillStyle = '#4a3e58'; lx.fillRect(x - 7, b, 14, 2); lx.fillStyle = '#8a7e98'; lx.fillRect(x - 7, b, 14, 1);
+    });
+  }
+
+  /* a lightning strike from the sky to (x1, y1): a jagged bolt with forks that flickers twice */
+  function bolt(x0, y0, x1, y1, rough) {
+    const pts = [[x0, y0]], n = 14; for (let i = 1; i < n; i++) { const k = i / n; pts.push([x0 + (x1 - x0) * k + R(-1, 1) * (rough || 7), y0 + (y1 - y0) * k]); } pts.push([x1, y1]); return pts;
+  }
+  function lightning(x1, y1, dur) {
+    const main = bolt(x1 + R(-30, 30), -4, x1, y1), forks = [];
+    for (let i = 0; i < 3; i++) { const p = main[2 + Math.floor(R(0, 9))]; forks.push(bolt(p[0], p[1], p[0] + R(-28, 28), p[1] + R(14, 30), 4)); }
+    const line = (pts, c, wd) => { lx.strokeStyle = c; lx.lineWidth = wd; lx.beginPath(); pts.forEach(([x, y], i) => i ? lx.lineTo(Math.round(x), Math.round(y)) : lx.moveTo(Math.round(x), Math.round(y))); lx.stroke(); };
+    emit(dur || .5, () => {}, e => {
+      const on = e.t < .08 || (e.t > .14 && e.t < .26) || (e.t > .32 && e.t < .38); if (!on) return;
+      lx.globalCompositeOperation = 'lighter';
+      line(main, 'rgba(140,120,255,.55)', 5); forks.forEach(f => line(f, 'rgba(140,120,255,.4)', 3));
+      line(main, '#e8f0ff', 2); forks.forEach(f => line(f, '#c8d8ff', 1));
+      lx.fillStyle = 'rgba(200,210,255,.08)'; lx.fillRect(0, 0, w, hh);
+      lx.globalCompositeOperation = 'source-over';
+    });
+    setTimeout(() => { sparks(x1, y1, 30, 120); burst(x1, y1, 20, 40, {life: .5, s: 2, pal: [[255, 255, 255], [180, 200, 255], [90, 80, 220]]}); }, 40);
+  }
+  /* the angel with the flaming sword (Genesis 3:24) comes down and strikes; the pillar follows the blade */
+  const ANGEL = [
+    '......yyyy......', '.....y....y.....', '......ffff......', 'ww....ffff....ww', 'www...rrrr...www', 'wwww.rrrrrr.wwww', '.wwwwrrrrrrwwww.', '..wwwrrrrrrwww..',
+    '...wwrrrrrrww...', '....wrrrrrrw....', '.....rrrrrr.....', '....rrrrrrrr....', '....rrrrrrrr....', '...rrrrrrrrrr...', '...rrrrrrrrrr...', '..rrrrrrrrrrrr..'];
+  function angel(x, yEnd, onStrike) {
+    const z = 3, W = 16 * z, Hh = 16 * z, STRIKE = .85;
+    let struck = false;
+    emit(2.6, (e) => { if (!struck && e.t >= STRIKE) { struck = true; onStrike(); } }, e => {
+      const k = Math.min(1, e.t / .55), ease = 1 - Math.pow(1 - k, 3), y = Math.round(-Hh - 10 + (yEnd + Hh + 10) * ease), x0 = Math.round(x - W / 2);
+      const a = Math.min(1, (2.6 - e.t) / .6), flap = Math.round(Math.sin(e.t * 9) * 1.5);
+      lx.globalAlpha = a;
+      lx.globalCompositeOperation = 'lighter';
+      const g = lx.createRadialGradient(x, y + Hh / 2, 0, x, y + Hh / 2, W * 1.4); g.addColorStop(0, 'rgba(255,240,190,.55)'); g.addColorStop(1, 'rgba(255,200,120,0)');
+      lx.fillStyle = g; lx.fillRect(x - W * 1.5, y - W, W * 3, W * 3);
+      lx.globalCompositeOperation = 'source-over';
+      ANGEL.forEach((row, j) => { for (let i = 0; i < 16; i++) { const c = row[i]; if (c === '.') continue; lx.fillStyle = c === 'y' ? '#ffe070' : c === 'f' ? '#ffe8d0' : c === 'w' ? (i % 3 ? '#fffdf4' : '#d8dcff') : (j % 4 === 3 ? '#e8e4f8' : '#fffaf0'); lx.fillRect(x0 + i * z, y + j * z + (c === 'w' ? flap * (i < 8 ? 1 : -1) : 0), z, z); } });
+      // the sword: raised behind the head, then swung down toward the lamp
+      const sw = e.t < STRIKE - .2 ? -2.3 : e.t < STRIKE ? -2.3 + (e.t - (STRIKE - .2)) / .2 * 3.1 : .8, hx = x + W * .38, hy = y + Hh * .42, L = 34;
+      for (let q = 0; q < L; q++) { const bx = Math.round(hx + Math.sin(sw) * q), by = Math.round(hy - Math.cos(sw) * q); lx.fillStyle = q < 3 ? '#8a5a14' : '#fffbe8'; lx.fillRect(bx, by, 1, 1);
+        if (q > 3) { lx.fillStyle = Math.random() < .5 ? '#ffb040' : '#ff6a20'; lx.fillRect(bx + Math.round(R(-2, 2)), by + Math.round(R(-2, 1)), 1, 1); if (Math.random() < .25) add({x: bx, y: by, vx: R(-10, 10), vy: R(-30, -10), life: R(.2, .5), pal: SPARK}); } }
+      lx.globalAlpha = 1;
     });
   }
   function burst(x, y, n, sp, opts) { for (let i = 0; i < n; i++) { const a = R(0, 6.283), v = R(sp * .4, sp); add(Object.assign({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v}, opts)); } }
+  function sparks(x, y, n, sp) { for (let i = 0; i < n; i++) { const a = R(-2.7, -.45), v = R(sp * .35, sp); add({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 140, floor: Math.min(hh - 2, y + 40), life: R(.5, 1.1), pal: SPARK}); } }
+  // the four in the furnace, Daniel 3:25: three dark figures and one shining
+  function four(dur) {
+    const MAN = ['.xx.', '.xx.', 'xxxx', 'xxxx', 'xxxx', '.xx.', '.xx.', '.x.x', 'x..x'];
+    emit(dur, () => {}, e => {
+      const a = Math.min(1, e.t / .5) * Math.min(1, (e.dur - e.t) / .6), z = 3, gx = w / 2, y0 = hh * .58;
+      [-1.5, -.5, .5, 1.5].forEach((k, i) => {
+        const x = Math.round(gx + k * 9 * z - 2 * z + Math.sin(e.t * 2 + i) * 2), y = Math.round(y0 + Math.abs(Math.sin(e.t * 5 + i)) * -2);
+        lx.globalAlpha = a * (i === 3 ? 1 : .85);
+        lx.fillStyle = i === 3 ? '#fffbe8' : '#1a0804';
+        MAN.forEach((r, j) => { for (let q = 0; q < 4; q++) if (r[q] === 'x') lx.fillRect(x + q * z, y + j * z, z, z); });
+        if (i === 3) { lx.globalAlpha = a * .3; lx.fillStyle = '#ffe9a0'; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) MAN.forEach((r, j) => { for (let q = 0; q < 4; q++) if (r[q] === 'x') lx.fillRect(x + q * z + dx, y + j * z + dy, z, z); }); }
+      });
+      lx.globalAlpha = 1;
+    });
+  }
+  // stained-glass light fanning down from the top, and a ring where the pillar lands
+  function glory(x, y, dur) {
+    const COL = ['#c8203a', '#2a4fd6', '#f2c040', '#1f9a6a', '#8a3cd0', '#3aa8e8'];
+    E.push({t: 0, dur, fn() {}, under(e) {
+      const a = Math.min(1, e.t / .4) * Math.min(1, (e.dur - e.t) / .8);
+      lx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 9; i++) {
+        const an = (i - 4) / 4 * .75 + Math.sin(e.t * .7 + i) * .04, len = hh * 1.2;
+        const g = lx.createLinearGradient(x, 0, x, len * .8); g.addColorStop(0, COL[i % COL.length]); g.addColorStop(1, 'rgba(0,0,0,0)');
+        lx.globalAlpha = a * .3; lx.fillStyle = g;
+        lx.beginPath(); lx.moveTo(x, 0); lx.lineTo(x + Math.sin(an - .035) * len, Math.cos(an - .035) * len); lx.lineTo(x + Math.sin(an + .035) * len, Math.cos(an + .035) * len); lx.closePath(); lx.fill();
+      }
+      lx.globalAlpha = 1; lx.globalCompositeOperation = 'source-over';
+    }}); kick();
+    emit(1.2, () => {}, e => {
+      const r = e.t * w * .7, a = 1 - e.t / 1.2;
+      lx.fillStyle = `rgba(255,244,210,${a})`;
+      for (let t = 0; t < 6.283; t += 1.5 / Math.max(8, r)) lx.fillRect(Math.round(x + Math.cos(t) * r), Math.round(y + Math.sin(t) * r * .28), 2, 1);
+    });
+  }
   return {
     play(t, X, Y) {
       if (RM) return;
       const x = X / PX, y = Y / PX;
       if (t === 0) { for (let i = 0; i < 22; i++) add({x: x + R(-3, 3), y, vx: R(-8, 8), vy: -R(8, 22), life: R(1.2, 2), s: 2, grow: 2.5, pal: SMOKE}); return; }
-      if (t === 1) { for (let i = 0; i < 34; i++) { const a = R(-2.6, -.5), v = R(30, 85); add({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 120, life: R(.4, .9), pal: SPARK}); } return; }
+      if (t === 1) { sparks(x, y, 30, 95); fire({dir: 'up', x, y: y + 2, span: 6, len: 12, dur: .35}); emit(.3, () => {}, e => { if (e.t > .18) return; lx.fillStyle = '#fff6c0'; for (let i = 0; i < 4; i++) { let px = x, py = y; for (let k = 0; k < 5; k++) { px += R(-3, 3); py -= R(1, 3); lx.fillRect(Math.round(px), Math.round(py), 1, 1); } } }); return; }
       if (t === 2) {
-        // a firework that pops, then fizzles out into grey
-        let top = y - Math.min(55, y * .6), done = false;
+        // a flare that rockets up, pops, then droops and fizzles out grey
+        let top = y - Math.min(60, y * .6), done = false;
         emit(.5, (e) => {
           const k = e.t / .5, yy = y + (top - y) * k;
           add({x: x + R(-.5, .5), y: yy, vx: R(-4, 4), vy: R(4, 12), life: .4, pal: FLARE});
-          if (k > .92 && !done) { done = true; burst(x, top, 60, 70, {g: 30, drag: .97, life: R(1.1, 1.6), s: 1, pal: FLARE}); burst(x, top, 14, 25, {g: 40, life: 1.8, s: 1, pal: SMOKE}); }
+          if (k > .92 && !done) { done = true; burst(x, top, 60, 70, {g: 45, drag: .97, life: R(1.1, 1.6), s: 1, pal: FLARE}); burst(x, top, 16, 22, {g: 30, life: 2, s: 2, grow: 1.5, pal: SMOKE}); }
         });
         return;
       }
-      if (t === 3) { burst(x, y, 60, 55, {g: -40, drag: .96, life: R(.6, 1), s: 2, grow: 1}); wall(.8, 2.5, 50); return; }
-      if (t === 4) { burst(x, y, 90, 80, {g: -50, drag: .96, life: R(.7, 1.1), s: 2, grow: 1.5}); wall(1.8, 9, 120); return; }
-      if (t === 5) {
-        burst(x, y, 110, 90, {g: -60, drag: .96, life: R(.7, 1.2), s: 2, grow: 1.6});
-        nozzle(-1, Math.round(hh * .42), 0, 2.4); nozzle(1, Math.round(hh * .42), .12, 2.4);
-        nozzle(-1, Math.round(hh * .7), .3, 2.2); nozzle(1, Math.round(hh * .7), .42, 2.2);
-        wall(2.4, 6, 90); Sky.flash(.6); return;
+      if (t === 3) {
+        // Firebrand: twin pillars of flame from braziers at both edges
+        sparks(x, y, 30, 100);
+        const bx = Math.max(10, Math.round(w * .07));
+        for (const [px, d] of [[bx, 0], [w - bx, .12]]) { brazier(px, 1.9); fire({dir: 'up', x: px, y: hh - 6, span: 16, len: hh * .45, dur: 1.2, delay: d, prof: u => 1 - Math.pow(Math.abs(u - .5) * 2, 3)}); }
+        return;
       }
-      // Pillar of Fire: a column from floor to roof, every jet open, gold falling after
-      burst(x, y, 150, 110, {g: -60, drag: .96, life: R(.8, 1.3), s: 2, grow: 1.8});
-      const cxm = w / 2, cw = Math.max(10, w * .09);
-      emit(3, (e, dt) => {
-        const fade = Math.min(1, (e.dur - e.t) / .6), n = Math.round(700 * dt * fade);
-        for (let i = 0; i < n; i++) add({x: cxm + R(-cw, cw) * (Math.random() < .5 ? .4 : 1), y: hh + 3, vx: R(-6, 6), vy: -R(hh * 1.1, hh * 1.6), drag: .995, life: R(.8, 1.3), s: 3, grow: 1.6});
-        if (Math.random() < dt * 30) add({x: cxm + R(-cw * .3, cw * .3), y: hh, vy: -hh * 2, life: .6, s: 2, pal: BLUE});
+      if (t === 4) {
+        // Flamethrower: one wall fires, the other answers
+        sparks(x, y, 36, 110);
+        lightning(x, y - 4); nozzle(-1, Math.round(hh * .38), .25, 2.1, .6); nozzle(1, Math.round(hh * .6), .7, 2.4, .6);
+        Sky.flash(.4); return;
+      }
+      if (t === 5) {
+        // Fiery Furnace: the screen edges become a furnace mouth, and four walk in the fire
+        sparks(x, y, 40, 120);
+        const ew = Math.max(14, Math.round(w * .13));
+        fire({dir: 'up', x: ew / 2, y: hh + 1, span: ew, len: hh * .95, dur: 2.6, pal: HP.gold, wind: .15, prof: u => .55 + u * .45});
+        fire({dir: 'up', x: w - ew / 2, y: hh + 1, span: ew, len: hh * .95, dur: 2.6, delay: .08, pal: HP.gold, wind: -.15, prof: u => 1 - u * .45});
+        nozzle(-1, Math.round(hh * .28), .3, 2.3, .45, HP.gold); nozzle(1, Math.round(hh * .28), .45, 2.3, .45, HP.gold);
+        four(2.6); fire({dir: 'up', x: w / 2, y: Math.round(hh * .58) + 30, span: Math.round(w * .4), len: hh * .2, dur: 2.2, delay: .2, pal: HP.gold}); Sky.flash(.7); return;
+      }
+      // Pillar of Fire: an angel comes down with a flaming sword and strikes; fire falls from heaven onto the lamp
+      const cw = Math.max(16, Math.round(w * .1));
+      angel(x, Math.max(8, Math.round(y * .18)), () => {
+        lightning(x, y - 2, .45); Sky.flash(1);
+        fire({dir: 'down', x, y: -2, span: cw, len: y + 10, dur: 2.4, grow: .3, speed: 5, shape: 'pillar', pal: HP.holy});
+        setTimeout(() => {
+          burst(x, y, 140, 120, {g: -40, drag: .95, life: R(.8, 1.3), s: 2, grow: 1.5, pal: GOLD});
+          glory(x, y, 3.2);
+          for (const s of [-1, 1]) fire({dir: 'up', x: x + s * cw * 1.6, y: y + 6, span: 8, len: hh * .22, dur: 1.4, pal: HP.holy});
+        }, 300);
+        setTimeout(() => emit(2.4, (e, dt) => { const n = Math.round(w * 1.2 * dt); for (let i = 0; i < n; i++) add({x: R(0, w), y: -2, vx: R(-8, 8), vy: R(20, 40), g: 30, life: R(1.5, 2.6), s: 1, pal: GOLD}); }), 1100);
       });
-      for (const [sd, yy, dl] of [[-1, .3, 0], [1, .3, .1], [-1, .55, .2], [1, .55, .3], [-1, .8, .4], [1, .8, .5]]) nozzle(sd, Math.round(hh * yy), dl, 2.8);
-      wall(3, 10, 140);
-      setTimeout(() => emit(2.2, (e, dt) => { const n = Math.round(w * 1.4 * dt); for (let i = 0; i < n; i++) add({x: R(0, w), y: -2, vx: R(-8, 8), vy: R(20, 40), g: 30, life: R(1.5, 2.6), s: 1, pal: GOLD}); }), 1400);
       Sky.flash(1);
     }
   };
@@ -1710,8 +1885,8 @@ function flash(strong) {
 /* ---------- the climb: Krillion-style reveal, upward ----------
    The answer strikes, rises off the lamp, and the camera climbs the steeple with it,
    past a dashed rung for every tier, until it settles on the tier it earned. */
-const LANDMARKS = [[.025, 'the altar'], [.1, 'the nave'], [.19, 'up through the roof'], [.27, 'the tower'], [.355, 'the dove window'], [.47, 'the belfry'],
-  [.585, 'the rose window'], [.64, 'above the clouds'], [.7, 'the spire narrows'], [.8, 'the cross at the top'], [.86, 'the edge of space'], [.94, 'an astronaut drifts by']];
+const LANDMARKS = [[.025, 'the altar'], [.08, 'the nave'], [.135, 'up the nave roof'], [.19, 'the clerestory glass'], [.29, 'the tower'], [.42, 'the belfry'],
+  [.545, 'the rose window'], [.665, 'the spire'], [.74, 'above the clouds'], [.82, 'the cross at the top'], [.87, 'the edge of space'], [.94, 'an astronaut drifts by']];
 let climbing = null;
 function climb(o) {
   if (climbing) climbing.kill();
@@ -1744,7 +1919,7 @@ function climb(o) {
   setV(o.before);
   Snd.hit(); FX.play(1, o.x0, o.y0);
   requestAnimationFrame(() => requestAnimationFrame(() => { tag.style.left = x + 'px'; tag.style.top = ys + 'px'; }));
-  const LIFT = 560, dur = (1.7 + 3.3 * (o.p / 100)) * 1000, hold = 1000 + o.t * 140;
+  const LIFT = 560, dur = (1.7 + 3.3 * (o.p / 100)) * 1000, hold = [0, 1100, 1300, 1500, 2000, 2500, 3300][o.t];
   const passed = new Set();
   let t0 = performance.now(), raf = 0, state = 'lift', endAt = 0;
   const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -2070,7 +2245,7 @@ function logGame(mode, res, extra) {
   if (mode === 'daily') { me.days = me.days || {}; me.days[entry.d] = entry.t; }
   me.stats.longest = Math.max(me.stats.longest || 0, me.stats.streak || 0);
   const ids = mode === 'bush' ? res.map(() => extra && extra.q) : (S && S.set ? res.map((_, i) => (S.set[i] || {}).id) : []);
-  checkAch(mode, res, ids);
+  checkAch(mode, res, ids, extra);
 }
 function titleOf(n) { let cur = TITLES[0], next = null; for (const x of TITLES) { if (n >= x[0]) cur = x; else { next = x; break; } } return {cur, next}; }
 function histStats() {
@@ -2099,7 +2274,7 @@ function renderHistory() {
   const nameIn = h('input', {class: 'inp', id: 'p-name', maxlength: 18, value: me.name, placeholder: 'Your name', autocomplete: 'off', 'aria-label': 'Your name'});
   const saveName = () => { me.name = nameIn.value.trim().slice(0, 18); persist(); toast(me.name ? 'Name saved' : 'Name cleared'); paintProfile(); };
   const ini = h('span', {class: 'pslot'});
-  const paintProfile = () => { ini.replaceChildren(picon(myIcon(), 'big')); };
+  const paintProfile = () => { ini.replaceChildren(picon(myIcon(), 'big r' + ICONBY[myIcon()].r)); };
   paintProfile();
   const tile = (v, l, sub) => h('div', {class: 'tile'}, h('b', {text: v}), h('span', {text: l}), sub ? h('small', {text: sub}) : null);
   const maxTc = Math.max(1, ...st.tc);
@@ -2122,7 +2297,7 @@ function renderHistory() {
   const others = players.filter(p => p.name);
   const todayBoard = players.filter(p => p.day && p.day.key === dayKey() && p.day.done).map(p => ({id: p.id, p, name: p.name || 'Unnamed player', v: p.day.total || total(p.day.res || [])})).sort((a, b) => b.v - a.v).slice(0, 10);
   const everBoard = players.filter(p => p.stats && p.stats.best).map(p => ({id: p.id, p, name: p.name || 'Unnamed player', v: p.stats.best})).sort((a, b) => b.v - a.v).slice(0, 10);
-  const lb = (rows, empty) => rows.length ? h('ol', {class: 'lb'}, rows.map((r, i) => h('li', {class: r.id === uid ? 'me' : ''}, h('span', {class: 'rk', text: i + 1}), picon(iconFor(r.p), 'sm'), h('span', {class: 'who'}, r.name, titleFor(r.p) ? h('small', {text: ' · ' + titleFor(r.p)}) : null), h('b', {text: fmt(r.v * 10) + '°'})))) : h('p', {class: 'fine center', text: empty});
+  const lb = (rows, empty) => rows.length ? h('ol', {class: 'lb'}, rows.map((r, i) => h('li', {class: r.id === uid ? 'me' : ''}, h('span', {class: 'rk', text: i + 1}), picon(iconFor(r.p), 'sm r' + ICONBY[iconFor(r.p)].r), h('span', {class: 'who'}, r.name, titleFor(r.p) ? h('small', {text: ' · ' + titleFor(r.p)}) : null), h('b', {text: fmt(r.v * 10) + '°'})))) : h('p', {class: 'fine center', text: empty});
   setScreen('history', [
     h('div', {class: 'shead'}, h('div', {class: 'eyebrow', text: 'Your record'}), h('h1', {text: 'History'})),
     h('section', {class: 'panel profile'},
@@ -2231,63 +2406,111 @@ function iconURL(k) {
 }
 const picon = (k, cls) => h('span', {class: 'picon ' + (cls || ''), 'aria-hidden': 'true'}, h('img', {src: iconURL(k), alt: ''}));
 
-/* Each achievement unlocks an icon and a title. c = {mode, res, ids, t (points), st} */
+/* Icons and titles are separate collections. Each piece has a rarity that uses the answer tiers,
+   from Spark (1) to Pillar of Fire (6). c = {mode, res, ids, t (points this vigil)} */
 const SEV = m => ['daily', 'endless', 'subject', 'room'].includes(m);
-const ACH = [
-  {id: 'lamp',    i: 'lantern',  n: 'Lamplighter',             d: 'Finish your first vigil.',                             ok: c => me.stats.played >= 1},
-  {id: 'bell',    i: 'bell',     n: 'the Bellringer',          d: 'Pass 1,064° in one vigil.',                             ok: c => c.t * 10 >= 1064},
-  {id: 'glass',   i: 'rose',     n: 'the Glazier',             d: 'Give a Furnace answer.',                                ok: c => c.res.some(r => r && r.t === 5)},
-  {id: 'john',    i: 'eagle',    n: 'Jesus’s Favorite Disciple', d: 'A Pillar of Fire on a prompt about Jesus and the Gospels.', ok: c => c.res.some((r, k) => r && r.t === 6 && SUBJ_OF[c.ids[k]] && SUBJ_OF[c.ids[k]].id === 'jesus')},
-  {id: 'father',  i: 'chirho',   n: 'Church Father',           d: 'A Pillar of Fire on a church history prompt.',          ok: c => c.res.some((r, k) => r && r.t === 6 && (BYID[c.ids[k]] || {}).c === 'H')},
-  {id: 'apol',    i: 'shield',   n: 'the Apologist',           d: 'A Pillar of Fire on an apologetics prompt.',            ok: c => c.res.some((r, k) => r && r.t === 6 && (BYID[c.ids[k]] || {}).c === 'A')},
-  {id: 'wizard',  i: 'wizard',   n: 'the Wizard',              d: 'Three Pillars of Fire in one vigil.',                   ok: c => c.res.filter(r => r && r.t === 6).length >= 3},
-  {id: 'fisher',  i: 'fish',     n: 'Fisher of Men',           d: 'Every answer Flame or hotter in a seven-prompt vigil.', ok: c => SEV(c.mode) && c.res.length >= 7 && c.res.every(r => r && r.t >= 3)},
-  {id: 'astro',   i: 'astro',    n: 'the Astronaut',           d: 'Reach 4,000° in one vigil, out past the steeple.',     ok: c => c.t * 10 >= 4000},
-  {id: 'seraph',  i: 'seraph',   n: 'the Seraph',              d: 'A perfect vigil: 7,000°.',                              ok: c => c.t * 10 >= 7000},
-  {id: 'flare',   i: 'firework', n: 'Fooled by the Flare',     d: 'Three Flares in one vigil.',                            ok: c => c.res.filter(r => r && r.t === 2).length >= 3},
-  {id: 'dark',    i: 'smoke',    n: 'Dark Night of the Soul',  d: 'Seven Snuffed in a seven-prompt vigil. It happens.',    ok: c => SEV(c.mode) && c.res.length >= 7 && c.res.every(r => !r || !r.t)},
-  {id: 'twelve',  i: 'bush',     n: 'One of the Twelve',       d: 'Kindle 12 answers in one Burning Bush.',                ok: c => c.mode === 'bush' && c.res.length >= 12},
-  {id: 'watch',   i: 'moon',     n: 'the Watchman',            d: 'Keep a Night Watch for 15 prompts.',                    ok: c => c.mode === 'watch' && c.res.length >= 15},
-  {id: 'faith',   i: 'sun',      n: 'the Faithful',            d: 'Keep a 7-night streak of Daily Vigils.',                ok: c => (me.stats.streak || 0) >= 7},
-  {id: 'scholar', i: 'book',     n: 'the Scholar',             d: 'Keep a Study Vigil in 5 subjects.',                     ok: c => Object.keys(me.subj || {}).length >= 5},
-  {id: 'doctor',  i: 'keys',     n: 'Doctor of the Church',    d: 'Keep a Study Vigil in all 13 subjects.',                ok: c => Object.keys(me.subj || {}).length >= STUDY.length},
-  {id: 'host',    i: 'cup',      n: 'Host of the Upper Room',  d: 'Play a game in the Upper Room.',                        ok: c => c.mode === 'room'},
-  {id: 'pilgrim', i: 'staff',    n: 'Pilgrim',                 d: 'Keep 10 vigils.',                                       ok: c => me.stats.played >= 10},
-  {id: 'elder',   i: 'mitre',    n: 'Elder',                   d: 'Keep 50 vigils.',                                       ok: c => me.stats.played >= 50}
-];
-const ACHBY = Object.fromEntries(ACH.map(a => [a.id, a]));
-const hasAch = id => !!(me.ach && me.ach[id]);
-const iconOpen = k => STARTERS.includes(k) || ACH.some(a => a.i === k && hasAch(a.id));
+const cnt = (c, f) => c.res.filter(r => r && f(r)).length;
+const pillarOn = (c, test) => c.res.some((r, k) => r && r.t === 6 && test(c.ids[k]));
+const isCat = cat => id => (BYID[id] || {}).c === cat, isJesus = id => SUBJ_OF[id] && SUBJ_OF[id].id === 'jesus';
+const life = k => Object.keys((me.pc || {})[k] || {}).length;
+const ICONSET = [
+  ['flame', 1, 'Starter icon.'], ['candle', 1, 'Starter icon.'], ['scroll', 1, 'Starter icon.'], ['dove', 1, 'Starter icon.'],
+  ['lantern', 1, 'Finish your first vigil.', c => me.stats.played >= 1],
+  ['staff', 1, 'Keep 5 vigils.', c => me.stats.played >= 5],
+  ['firework', 2, 'Two Flares in one vigil.', c => cnt(c, r => r.t === 2) >= 2],
+  ['smoke', 2, 'Three Snuffed in one vigil.', c => SEV(c.mode) && c.res.filter(r => !r || !r.t).length >= 3],
+  ['bell', 2, 'Pass 1,064° in one vigil.', c => c.t * 10 >= 1064],
+  ['fish', 3, 'Five answers of Firebrand or hotter in one vigil.', c => cnt(c, r => r.t >= 3) >= 5],
+  ['moon', 3, 'Keep a Night Watch for 10 prompts.', c => c.mode === 'watch' && c.res.length >= 10],
+  ['sun', 3, 'Keep a 7-night streak.', c => (me.stats.streak || 0) >= 7],
+  ['shield', 3, 'A Pillar of Fire on an apologetics prompt.', c => pillarOn(c, isCat('A'))],
+  ['book', 4, 'Keep Study Vigils in 5 subjects.', c => Object.keys(me.subj || {}).length >= 5],
+  ['rose', 4, 'Give a Fiery Furnace answer.', c => cnt(c, r => r.t === 5) >= 1],
+  ['cup', 4, 'Play a game in the Upper Room.', c => c.mode === 'room'],
+  ['bush', 4, 'Kindle 12 answers in one Burning Bush.', c => c.mode === 'bush' && c.res.length >= 12],
+  ['eagle', 5, 'A Pillar of Fire on a Jesus and the Gospels prompt.', c => pillarOn(c, isJesus)],
+  ['chirho', 5, 'A Pillar of Fire on a church history prompt.', c => pillarOn(c, isCat('H'))],
+  ['keys', 5, 'Keep Study Vigils in all 13 subjects.', c => Object.keys(me.subj || {}).length >= STUDY.length],
+  ['mitre', 5, 'Keep 50 vigils.', c => me.stats.played >= 50],
+  ['wizard', 6, 'Three Pillars of Fire in one vigil.', c => cnt(c, r => r.t === 6) >= 3],
+  ['astro', 6, 'Reach 5,500° in one vigil, out past the cross.', c => c.t * 10 >= 5500],
+  ['seraph', 6, 'A perfect vigil: 7,000°.', c => c.t * 10 >= 7000]
+].map(([k, r, d, ok]) => ({k, r, d, ok, n: ICONS[k].n}));
+const TITLESET = [
+  ['lit', 'Newly Lit', 1, 'Where everyone starts.'],
+  ['lamplighter', 'Lamplighter', 1, 'Finish your first vigil.', c => me.stats.played >= 1],
+  ['pilgrim', 'Pilgrim', 1, 'Keep 10 vigils.', c => me.stats.played >= 10],
+  ['flare', 'Fooled by the Flare', 2, 'Three Flares in one vigil.', c => cnt(c, r => r.t === 2) >= 3],
+  ['dark', 'Dark Night of the Soul', 2, 'Seven Snuffed in one vigil. It happens.', c => SEV(c.mode) && c.res.length >= 7 && c.res.every(r => !r || !r.t)],
+  ['bellringer', 'the Bellringer', 2, 'Pass 1,064° in one vigil.', c => c.t * 10 >= 1064],
+  ['watchman', 'the Watchman', 3, 'Keep a Night Watch for 15 prompts.', c => c.mode === 'watch' && c.res.length >= 15],
+  ['fisher', 'Fisher of Men', 3, 'All seven answers Firebrand or hotter.', c => SEV(c.mode) && c.res.length >= 7 && c.res.every(r => r && r.t >= 3)],
+  ['faithful', 'the Faithful', 3, 'Keep a 7-night streak.', c => (me.stats.streak || 0) >= 7],
+  ['scholar', 'the Scholar', 4, 'Keep Study Vigils in 5 subjects.', c => Object.keys(me.subj || {}).length >= 5],
+  ['glazier', 'the Glazier', 4, 'Two Fiery Furnace answers in one vigil.', c => cnt(c, r => r.t === 5) >= 2],
+  ['host', 'Host of the Upper Room', 4, 'Win a game in the Upper Room.', c => c.mode === 'room' && c.place === 1],
+  ['twelve', 'One of the Twelve', 4, 'Kindle 12 answers in one Burning Bush.', c => c.mode === 'bush' && c.res.length >= 12],
+  ['apologist', 'the Apologist', 5, 'Pillars of Fire on 3 different apologetics prompts.', c => life('A') >= 3],
+  ['father', 'Church Father', 5, 'Pillars of Fire on 3 different church history prompts.', c => life('H') >= 3],
+  ['john', 'Jesus’s Favorite Disciple', 5, 'Pillars of Fire on 3 different prompts about Jesus and the Gospels.', c => life('J') >= 3],
+  ['doctor', 'Doctor of the Church', 5, 'Keep Study Vigils in all 13 subjects.', c => Object.keys(me.subj || {}).length >= STUDY.length],
+  ['elder', 'Elder', 5, 'Keep 50 vigils.', c => me.stats.played >= 50],
+  ['wizard', 'the Wizard', 6, 'Three Pillars of Fire in one vigil.', c => cnt(c, r => r.t === 6) >= 3],
+  ['astronaut', 'the Astronaut', 6, 'Reach 5,500° in one vigil.', c => c.t * 10 >= 5500],
+  ['seraph', 'the Seraph', 6, 'A perfect vigil: 7,000°.', c => c.t * 10 >= 7000]
+].map(([k, n, r, d, ok]) => ({k, n, r, d, ok}));
+const ICONBY = Object.fromEntries(ICONSET.map(x => [x.k, x])), TITLEBY = Object.fromEntries(TITLESET.map(x => [x.k, x]));
+const RARE = r => TIERS[r];
+const iconOpen = k => ICONBY[k] && (!ICONBY[k].ok || !!(me.ach && me.ach['i:' + k]));
+const titleOpen = k => TITLEBY[k] && (!TITLEBY[k].ok || !!(me.ach && me.ach['t:' + k]));
 const myIcon = () => (me.prof && me.prof.icon && iconOpen(me.prof.icon)) ? me.prof.icon : 'flame';
-const myTitle = () => (me.prof && me.prof.title && hasAch(me.prof.title)) ? ACHBY[me.prof.title].n : titleOf(me.stats.played || 0).cur[1];
-const titleFor = p => p && p.prof && p.prof.title && ACHBY[p.prof.title] && p.ach && p.ach[p.prof.title] ? ACHBY[p.prof.title].n : '';
-const iconFor = p => p && p.prof && ICONS[p.prof.icon] ? p.prof.icon : 'flame';
+const myTitleK = () => (me.prof && me.prof.title && titleOpen(me.prof.title)) ? me.prof.title : (me.stats.played ? 'lamplighter' : 'lit');
+const myTitle = () => TITLEBY[myTitleK()].n;
+const titleFor = p => { const k = p && p.prof && p.prof.title; return k && TITLEBY[k] && (!TITLEBY[k].ok || (p.ach && p.ach['t:' + k])) ? TITLEBY[k].n : ''; };
+const iconFor = p => p && p.prof && ICONBY[p.prof.icon] ? p.prof.icon : 'flame';
+/* profiles from the first build kept one list; carry what they earned across */
+(function migrate() {
+  const a = me.ach || {}, M = {lamp: ['i:lantern', 't:lamplighter'], bell: ['i:bell', 't:bellringer'], glass: ['i:rose'], john: ['i:eagle'], father: ['i:chirho'], apol: ['i:shield'],
+    wizard: ['i:wizard', 't:wizard'], fisher: ['i:fish'], seraph: ['i:seraph', 't:seraph'], flare: ['t:flare'], dark: ['t:dark'], twelve: ['i:bush', 't:twelve'], watch: ['t:watchman', 'i:moon'],
+    faith: ['i:sun', 't:faithful'], scholar: ['i:book', 't:scholar'], doctor: ['i:keys', 't:doctor'], host: ['i:cup'], pilgrim: ['i:staff', 't:pilgrim'], elder: ['i:mitre', 't:elder']};
+  let moved = false;
+  for (const k in M) if (a[k]) { for (const n of M[k]) if (!a[n]) a[n] = a[k]; delete a[k]; moved = true; }
+  if (me.prof && me.prof.title && !TITLEBY[me.prof.title]) { me.prof.title = (M[me.prof.title] || []).map(x => x.slice(2)).find(x => TITLEBY[x]) || ''; moved = true; }
+  if (moved) { me.ach = a; try { localStorage.setItem(LS, JSON.stringify(me)); } catch (e) {} }
+})();
 
-function checkAch(mode, res, ids) {
-  me.ach = me.ach || {};
-  const c = {mode, res, ids: ids || [], t: total(res.filter(Boolean))};
+function checkAch(mode, res, ids, extra) {
+  me.ach = me.ach || {}; me.pc = me.pc || {};
+  res.forEach((r, k) => { const id = ids && ids[k]; if (!r || r.t !== 6 || !id) return; for (const [key, test] of [['A', isCat('A')], ['H', isCat('H')], ['J', isJesus]]) if (test(id)) (me.pc[key] = me.pc[key] || {})[id] = 1; });
+  const c = {mode, res, ids: ids || [], t: total(res.filter(Boolean)), place: extra && extra.r};
   const got = [];
-  for (const a of ACH) if (!me.ach[a.id]) { let ok = false; try { ok = a.ok(c); } catch (e) {} if (ok) { me.ach[a.id] = Date.now(); got.push(a); } }
+  for (const x of ICONSET) if (x.ok && !me.ach['i:' + x.k]) { let ok = false; try { ok = x.ok(c); } catch (e) {} if (ok) { me.ach['i:' + x.k] = Date.now(); got.push({kind: 'icon', x}); } }
+  for (const x of TITLESET) if (x.ok && !me.ach['t:' + x.k]) { let ok = false; try { ok = x.ok(c); } catch (e) {} if (ok) { me.ach['t:' + x.k] = Date.now(); got.push({kind: 'title', x}); } }
+  got.sort((a, b) => a.x.r - b.x.r);
   if (got.length) setTimeout(() => showUnlocks(got), 900);
 }
 function showUnlocks(list) {
-  const a = list.shift(); if (!a) return;
-  Snd.fanfare();
-  const box = h('div', {class: 'unlock', role: 'status'},
-    h('div', {class: 'ul-k', text: '★ Unlocked ★'}),
-    h('div', {class: 'ul-row'}, picon(a.i, 'big'), h('div', {}, h('b', {text: a.n}), h('small', {text: a.d}), h('em', {text: 'New icon: ' + ICONS[a.i].n + ' · New title'}))),
+  const u = list.shift(); if (!u) return;
+  const {x, kind} = u, T = RARE(x.r);
+  Snd.fanfare(); if (x.r >= 5) Snd.kindle(Math.min(4, x.r - 1));
+  const wear = () => { me.prof = Object.assign({}, me.prof, kind === 'icon' ? {icon: x.k} : {title: x.k}); persist(); paintChip(); close(); toast(kind === 'icon' ? 'New icon on' : 'You are now ' + x.n); };
+  const box = h('div', {class: 'unlock r' + x.r, role: 'status', style: `--c:${T.c}`},
+    h('div', {class: 'ul-k', text: '★ ' + T.n + ' ' + kind + ' unlocked ★'}),
+    h('div', {class: 'ul-row'}, kind === 'icon' ? picon(x.k, 'big r' + x.r) : h('span', {class: 'ul-title', text: '“' + x.n + '”'}),
+      h('div', {}, h('b', {text: kind === 'icon' ? x.n : 'New title'}), h('small', {text: x.d}))),
     h('div', {class: 'ul-act'},
-      h('button', {class: 'btn ghost', type: 'button', text: 'Wear it', onclick: () => { me.prof = Object.assign({}, me.prof, {icon: a.i, title: a.id}); persist(); paintChip(); close(); toast('You are now ' + a.n); }}),
-      h('button', {class: 'btn ghost', type: 'button', text: 'Later', onclick: () => close()})));
+      h('button', {class: 'btn ghost', type: 'button', text: kind === 'icon' ? 'Wear it' : 'Use it', onclick: wear}),
+      h('button', {class: 'btn ghost', type: 'button', text: list.length ? 'Next (' + list.length + ')' : 'Later', onclick: () => close()})));
   const close = () => { box.classList.add('out'); setTimeout(() => { box.remove(); showUnlocks(list); }, 300); };
   document.body.append(box);
-  FX.play(4, innerWidth / 2, innerHeight * .3);
+  FX.play(x.r >= 6 ? 3 : 1, innerWidth / 2, innerHeight * .32);
 }
 
 /* the little profile badge on the home screen */
 function profChip() {
-  return h('button', {class: 'pchip', id: 'pchip', type: 'button', onclick: () => go('history'), 'aria-label': 'Your profile'}, picon(myIcon()),
-    h('span', {}, h('b', {text: me.name || 'Make your profile'}), h('small', {text: me.name ? myTitle() : 'Pick a name and an icon'})));
+  const tk = myTitleK();
+  return h('button', {class: 'pchip', id: 'pchip', type: 'button', onclick: () => go('history'), 'aria-label': 'Your profile'}, picon(myIcon(), 'r' + ICONBY[myIcon()].r),
+    h('span', {}, h('b', {text: me.name || 'Make your profile'}), h('small', {style: `color:${RARE(TITLEBY[tk].r).c}`, text: me.name ? myTitle() : 'Pick a name and an icon'})));
 }
 function paintChip() { const c = $('#pchip'); if (c) c.replaceWith(profChip()); }
 
@@ -2296,40 +2519,46 @@ function makeProfile(onDone) {
   let pick = (me.prof && me.prof.icon) || 'flame';
   const nameIn = h('input', {class: 'inp', maxlength: 18, value: me.name || '', placeholder: 'Your name', autocomplete: 'off', 'aria-label': 'Your name'});
   const grid = h('div', {class: 'igrid'});
-  const paint = () => grid.replaceChildren(...STARTERS.map(k => h('button', {class: 'icell' + (k === pick ? ' on' : ''), type: 'button', 'aria-label': ICONS[k].n, 'aria-pressed': k === pick ? 'true' : 'false', onclick: () => { pick = k; Snd.tap(); paint(); }}, picon(k), h('small', {text: ICONS[k].n}))));
+  const paint = () => grid.replaceChildren(...STARTERS.map(k => h('button', {class: 'icell' + (k === pick ? ' on' : ''), type: 'button', 'aria-label': ICONS[k].n, 'aria-pressed': k === pick ? 'true' : 'false', onclick: () => { pick = k; Snd.tap(); paint(); }}, picon(k, 'r1'), h('small', {text: ICONS[k].n}))));
   paint();
   const close = save => {
     if (save) { me.name = nameIn.value.trim().slice(0, 18); me.prof = Object.assign({}, me.prof, {icon: pick}); }
-    me.prof = Object.assign({}, me.prof || {icon: 'flame'}, {made: 1}); persist(); ov.remove(); if (onDone) onDone();
+    me.prof = Object.assign({icon: 'flame'}, me.prof || {}, {made: 1}); persist(); ov.remove(); if (onDone) onDone();
   };
   const ov = h('div', {class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Make your profile'},
     h('div', {class: 'panel stack makeprof'},
       h('div', {class: 'eyebrow center', text: 'Player 1'}),
       h('h2', {class: 'center', text: 'Make your profile'}),
-      h('p', {class: 'fine center', text: 'Choose a name and a starting icon. Rare answers, long watches and perfect vigils unlock more icons and titles, like the Wizard, the Astronaut and Jesus’s Favorite Disciple.'}),
+      h('p', {class: 'fine center', text: 'Choose a name and a starting icon. Rare answers, long watches and perfect vigils unlock ' + (ICONSET.length - STARTERS.length) + ' more icons and ' + (TITLESET.length - 1) + ' titles, from Spark to Pillar of Fire rarity, like the Wizard, the Astronaut and Jesus’s Favorite Disciple.'}),
       nameIn, grid,
       h('div', {class: 'row'}, h('button', {class: 'btn ghost', type: 'button', text: 'Later', onclick: () => close(false)}), h('button', {class: 'btn', type: 'button', text: 'Start ▸', onclick: () => close(true)}))));
   document.body.append(ov); nameIn.focus();
   nameIn.addEventListener('keydown', ev => { if (ev.key === 'Enter') close(true); });
 }
 
-/* the locker in History: every icon and title, locked ones show how to earn them */
+/* the locker in History: icons and titles, grouped by rarity; locked ones show how to earn them */
 function locker(repaint) {
-  const cur = myIcon(), curT = me.prof && me.prof.title;
-  const icons = STARTERS.map(k => ({k, open: true, how: 'Starter icon'})).concat(ACH.map(a => ({k: a.i, open: hasAch(a.id), how: a.d})));
+  const cur = myIcon(), curT = myTitleK();
   const setP = patch => { me.prof = Object.assign({}, me.prof || {}, patch); persist(); Snd.tap(); repaint(); };
+  const nI = ICONSET.filter(x => iconOpen(x.k)).length, nT = TITLESET.filter(x => titleOpen(x.k)).length;
+  const band = r => h('div', {class: 'rband', style: `--c:${RARE(r).c}`, text: RARE(r).n});
+  const iconRows = [6, 5, 4, 3, 2, 1].map(r => h('div', {class: 'rgroup'}, band(r), h('div', {class: 'igrid wide'}, ICONSET.filter(x => x.r === r).map(x => {
+    const open = iconOpen(x.k);
+    return h('button', {class: 'icell r' + r + (x.k === cur ? ' on' : '') + (open ? '' : ' locked'), style: `--c:${RARE(r).c}`, type: 'button', title: open ? x.n : 'Locked: ' + x.d,
+      'aria-label': open ? x.n : 'Locked. ' + x.d, onclick: () => open ? setP({icon: x.k}) : toast(x.d)}, picon(x.k, 'r' + r), h('small', {text: open ? x.n : '???'}));
+  }))));
+  const titleRows = [6, 5, 4, 3, 2, 1].map(r => h('div', {class: 'rgroup'}, band(r), h('ul', {class: 'titles'}, TITLESET.filter(x => x.r === r).map(x => {
+    const open = titleOpen(x.k);
+    return h('li', {}, h('button', {class: 'tbtn plain' + (curT === x.k ? ' on' : '') + (open ? '' : ' locked'), style: `--c:${RARE(r).c}`, type: 'button', disabled: !open, onclick: () => setP({title: x.k})},
+      h('b', {text: open ? x.n : 'Locked'}), h('small', {text: x.d})));
+  }))));
   return h('section', {class: 'panel'},
-    h('h2', {text: 'Icons'}),
-    h('p', {class: 'fine', style: 'margin:-4px 0 10px', text: hasAchCount() + ' of ' + ACH.length + ' unlocked. Locked icons show how to earn them.'}),
-    h('div', {class: 'igrid wide'}, icons.map(x => h('button', {class: 'icell' + (x.k === cur ? ' on' : '') + (x.open ? '' : ' locked'), type: 'button', title: x.open ? ICONS[x.k].n : 'Locked: ' + x.how,
-      'aria-label': x.open ? ICONS[x.k].n : 'Locked. ' + x.how, onclick: () => x.open ? setP({icon: x.k}) : toast(x.how)}, picon(x.k), h('small', {text: x.open ? ICONS[x.k].n : '???'})))),
-    h('h2', {style: 'margin-top:18px', text: 'Titles'}),
-    h('ul', {class: 'titles'},
-      h('li', {}, h('button', {class: 'tbtn plain' + (!curT ? ' on' : ''), type: 'button', onclick: () => setP({title: ''})}, h('b', {text: titleOf(me.stats.played || 0).cur[1]}), h('small', {text: 'Your rank, which grows with every vigil kept'}))),
-      ACH.map(a => h('li', {}, h('button', {class: 'tbtn' + (curT === a.id ? ' on' : '') + (hasAch(a.id) ? '' : ' locked'), type: 'button', disabled: !hasAch(a.id),
-        onclick: () => setP({title: a.id})}, picon(a.i, 'sm'), h('b', {text: hasAch(a.id) ? a.n : 'Locked'}), h('small', {text: a.d}))))));
+    h('h2', {text: 'Icons · ' + nI + ' of ' + ICONSET.length}),
+    h('p', {class: 'fine', style: 'margin:-4px 0 10px', text: 'Rarity follows the answer tiers, from Spark to Pillar of Fire. Tap a locked icon to see how to earn it.'}),
+    iconRows,
+    h('h2', {style: 'margin-top:22px', text: 'Titles · ' + nT + ' of ' + TITLESET.length}),
+    titleRows);
 }
-const hasAchCount = () => ACH.filter(a => hasAch(a.id)).length;
 
 /* ---------- rooms ---------- */
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ';
