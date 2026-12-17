@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lampstand</title>
-<meta name="claude:search" content="Lampstand is a daily Bible and theology trivia game in the style of Krillion. You get seven prompts with 25 seconds each, and the rarer your correct answer, the hotter the fire: every point adds 10 degrees on a heat gauge, past molten gold and iron toward a 7,000 degree Pillar of Fire. It covers Scripture, church history, apologetics evidence and original languages, with a shared Daily Vigil, an Endless Vigil, a Night Watch survival mode where common answers burn your oil, a sixty-second Burning Bush mode for naming every answer you can, a Scriptorium of twelve study subjects, and an Upper Room where friends or a class play the same seven prompts and watch each other's scores.">
+<meta name="claude:search" content="Lampstand is a daily Bible and theology trivia game in the style of Krillion. You get seven prompts with 25 seconds each, and the rarer your correct answer, the hotter the fire: every point adds 10 degrees on a heat gauge, past molten gold and iron toward a 7,000 degree Pillar of Fire. It covers Scripture, church history, apologetics evidence and original languages, with a shared Daily Vigil, an Endless Vigil, a Night Watch survival mode where common answers burn your oil, a sixty-second Burning Bush mode for naming every answer you can, a Scriptorium of thirteen study subjects, and an Upper Room where friends or a class play the same seven prompts and watch each other's scores.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=IM+Fell+English:ital@0;1&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -77,7 +77,7 @@ input{font:inherit}
 #gauge .mk::after{content:'';width:12px;height:1px;background:currentColor;opacity:.8}
 #gauge .mk.passed{color:var(--gold2)}
 #gauge .mk.hide span{display:none}
-#gauge .mk.flash{animation:mflash 1.6s ease-out}
+#gauge .mk.mf{animation:mflash 1.6s ease-out}
 @keyframes mflash{0%{color:#fff;text-shadow:0 0 12px #ffb347}100%{color:var(--gold2)}}
 #gauge .cap{position:absolute;right:-6px;bottom:-22px;font:600 10px var(--display);letter-spacing:.2em;color:var(--mist2)}
 #gauge .cap.t{bottom:auto;top:-20px;color:var(--gold)}
@@ -591,8 +591,9 @@ function lookup(p, text) {
   const x = norm(text); if (!x) return {};
   const hit = p._i.get(x); if (hit) return {hit};
   let best = null, bd = 99;
-  const xt = x.split(' ');
+  const xt = x.split(' '), dig = t => (t.match(/\d+/g) || []).join(''), xd = dig(x);
   for (const [k, e] of p._i) {
+    if (dig(k) !== xd) continue;
     const L = Math.max(k.length, x.length), lim = L <= 4 ? 0 : L <= 7 ? 1 : L <= 12 ? 2 : 3;
     let d = lev(k, x);
     if (d > lim && x.length >= 4 && (k.startsWith(x) || (k.length >= 4 && k.split(' ').every(t => xt.includes(t))))) d = lim;
@@ -819,7 +820,7 @@ const Gauge = (() => {
       tip.style.bottom = p + '%'; read.style.bottom = p + '%'; read.textContent = fmt(d) + '°';
       marks.forEach((mk, i) => mk.classList.toggle('passed', d >= MARKS[i].t));
     },
-    flash(m) { const mk = marks[MARKS.indexOf(m)]; mk.classList.remove('flash'); void mk.offsetWidth; mk.classList.add('flash'); }
+    flash(m) { const mk = marks[MARKS.indexOf(m)]; mk.classList.remove('mf'); void mk.offsetWidth; mk.classList.add('mf'); }
   };
 })();
 
@@ -1083,7 +1084,7 @@ function renderHome() {
           card('bush', '✶', startBush, me.stats.bush ? 'Best: ' + me.stats.bush + ' pts' : ''),
           card('room', '⌂', () => go('together')),
           h('button', {class: 'mcard', type: 'button', onclick: () => go('study')}, h('span', {class: 'mglyph', 'aria-hidden': 'true', text: '✠'}),
-            h('span', {}, h('b', {text: 'The Scriptorium'}), h('small', {text: 'Twelve subjects to study, then a Study Vigil in any of them.'}))))),
+            h('span', {}, h('b', {text: 'The Scriptorium'}), h('small', {text: 'Thirteen subjects to study, then a Study Vigil in any of them.'}))))),
       h('section', {class: 'panel'}, h('h2', {text: 'How to play'}), rulesList()),
       h('section', {class: 'panel'}, h('h2', {text: 'How hot'}), legendList()))
   ], {gauge: true});
@@ -1491,7 +1492,7 @@ function renderStudy() {
   stopTick(); S = null; tab = 'study'; setHeat(0);
   setScreen('study', [
     h('div', {class: 'shead'}, h('div', {class: 'eyebrow', text: 'Study before you play'}), h('h1', {text: 'The Scriptorium'}),
-      h('p', {text: 'Twelve subjects sit behind the prompts. Each one lays out the ground to cover, the passages to read and what is worth knowing. It never lists the answers or how rare they are.'})),
+      h('p', {text: 'Thirteen subjects sit behind the prompts. Each one lays out the ground to cover, the passages to read and what is worth knowing. It never lists the answers or how rare they are.'})),
     h('div', {class: 'sgrid'}, STUDY.map((x, i) => {
       const met = x.ids.filter(id => me.met && me.met[id]).length, best = me.subj[x.id];
       return h('button', {class: 'scard', type: 'button', onclick: () => openSubject(x.id)},
