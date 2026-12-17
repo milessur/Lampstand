@@ -123,6 +123,9 @@ SC.A={cap:'A · A pilgrim climbs the ladder with a lantern. Your icon floats abo
   stepP(dt,cam*PX);if(top)glow(W/2,(60-cam)*PX,120,'#ffd27a',.35);
   compose(.8);hud(p*1500)}};
 // ---- shared round-6 helpers ----
+function blendPx(x,y,col,a){x=Math.floor(x);y=Math.floor(y);if(x<0||y<0||x>=TW||y>=TH)return;const i=y*TW+x,v=T[i],c=ci(col);const mix=(sh)=>Math.round(((v>>sh)&255)*(1-a)+((c>>sh)&255)*a);T[i]=((255<<24)|(mix(16)<<16)|(mix(8)<<8)|mix(0))>>>0}
+function ghost(lines,x0,y0,k,col,a,rim,ra){const on=(r,c)=>lines[r]&&lines[r][c]&&lines[r][c]!=='.';lines.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='.')return;const edge=!on(y-1,x)||!on(y,x-1)||!on(y,x+1);for(let dy=0;dy<k;dy++)for(let dx=0;dx<k;dx++)blendPx(x0+x*k+dx,y0+y*k+dy,edge&&rim?rim:col,edge&&rim?ra:a)}))}
+
 function lerpHex(a,b,k){k=cl(k);const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);const r=(A>>16)+((B>>16)-(A>>16))*k,g=(A>>8&255)+((B>>8&255)-(A>>8&255))*k,bb=(A&255)+((B&255)-(A&255))*k;return '#'+((1<<24)|(Math.round(r)<<16)|(Math.round(g)<<8)|Math.round(bb)).toString(16).slice(1)}
 // Krillion-style deep cut: the whole screen drops to black except the answer, then the scene lights back up
 function deepCut(u,ans,tier,col,dur=1.4){if(u>dur+.7)return;const a=u<dur?1:1-(u-dur)/.7;X.fillStyle=`rgba(0,0,0,${.97*a})`;X.fillRect(0,0,W,H);
@@ -182,20 +185,22 @@ SC.E5={cap:'Fiery Furnace · the screen goes black around your answer, then the 
   // pixel flame sheet behind the figures
   const tt=t*1.4;this.tg.forEach(([x,a,l,o],i)=>tongue(x,LH-30,-Math.PI/2+a+.08*Math.sin(t*1.3+o),l*heat*(1+.14*Math.sin(t*2.7+o)),12,FIRE,tt+o,.8));
   // living coal bed: lumps with slowly crawling glowing cracks
-  for(let x=0;x<LW;x++){const top=LH-34+Math.round(6*Math.sin(x*.05)+4*vnoise(x*.15,1)-Math.cos((x/LW-.5)*Math.PI)*6);
+  for(let x=0;x<LW;x++){const top=LH-36+Math.round(3*Math.sin(x*.05)+3*vnoise(x*.15,1));
    for(let y=top;y<LH;y++){const lump=vnoise(x*.32,y*.32)*.7+vnoise(x*.9,y*.9)*.3,cr=Math.abs(vnoise(x*.13+t*.1,y*.2-t*.2)-.5)+vnoise(x*.5,y*.5)*.03,depth=(y-top)/30;
     let col=lump>.55?'#2a0e0a':'#1a0706';if(cr<(.035*heat+.008)*(1.3-depth))col=cr<.014?'#ffe9a0':cr<.026?'#ffb43c':'#c8401a';else if(y<=top+1)col=lump>.5?'#8a3018':'#5a1c10';else if(lump>.75&&depth<.5)col='#4a160c';px(x,y,col)}}
   // three walk unharmed, rim-lit; the fourth shines
-  const fy=LH-74,RIM={h:'#fff0b0',s:'#fff0b0',e:'#fff0b0',r:'#fff0b0',R:'#fff0b0',b:'#fff0b0'},SIL={h:'#050101',s:'#050101',e:'#050101',r:'#050101',R:'#050101',b:'#050101'};
-  [-52,-30,-8].forEach((dx,i)=>{const x=LW/2+dx-9,st=Math.sin(t*3+i*1.3)>0;const sp=st?PILGRIM:PILGRIM2;spr(sp,x-1,fy,RIM,2);spr(sp,x+1,fy,RIM,2);spr(sp,x,fy-1,RIM,2);spr(sp,x,fy,SIL,2)});
-  const ap=ease(cl((v-1)/1.4));if(ap>.05)spr(PILGRIM,LW/2+22,fy-2,{h:'#ffffff',s:'#fff6d0',e:'#ffe08a',r:'#fff6d0',R:'#ffffff',b:'#ffe08a'},2);
+  const fy=LH-58;
+  [-52,-30,-8].forEach((dx,i)=>{const x=LW/2+dx-9,st=Math.sin(t*2.2+i*1.3)>0;ghost(st?PILGRIM:PILGRIM2,x,fy,2,'#0a0302',.8,'#fff0c0',.55)});
+  const ap=ease(cl((v-1)/1.4))*(.75+.25*Math.sin(t*1.7));if(ap>.05)ghost(PILGRIM,LW/2+22,fy,2,'#fff6d0',.45*ap,'#ffffff',.6*ap);
+  // a front layer of short flames licks across the figures so they read through the fire
+  this.tg.forEach(([x,a2,l,o],i)=>{if(i%3==1)tongue(x+5,LH-33,-Math.PI/2+a2,(10+l*.16)*heat*(1+.2*Math.sin(t*3.1+o)),7,FIRE,tt*1.2+o+5,.85)});
   // light: warm from below on the kiln, cool nothing; heat pulses with surges
   beginLight('rgb(58,26,20)');light(W/2,H+40,560,'#ff6a1e',.9*heat);light(W/2,H*.42,400,'#ff8a3a',.45*heat);light(W/2,H*.8,320,'#ffb040',.55*heat);light(W/2,H*.15,260,'#ff4a1a',.25*heat);
   this.tg.forEach(([x,a,l],i)=>{const ln=l*heat*PX,by=(LH-30)*PX;glow(x*PX,by-ln*.25,ln*.35,'#ff6a1e',.16*cl(heat));glow(x*PX,by-ln*.55,ln*.22,'#ffb040',.1*cl(heat))});
   glow(W/2,H-50,220,'#ff7a2a',.35*heat);
   // thin rising heat lines (the amber-city glow lines)
   G.lineWidth=1.5;this.lines.forEach(([x0,o,s])=>{const g=G.createLinearGradient(0,H*.9,0,H*.15);g.addColorStop(0,hex('#ffb060',0));g.addColorStop(.3,hex('#ffb060',.12*heat));g.addColorStop(1,hex('#ffb060',0));G.strokeStyle=g;G.beginPath();for(let y=H*.9;y>H*.15;y-=8){const x=x0+Math.sin(y*.025+t*2*s+o)*10;y===H*.9?G.moveTo(x,y):G.lineTo(x,y)}G.stroke()});
-  const fx=(LW/2+31)*PX,fyy=(fy+10)*PX,pu=1+.08*Math.sin(t*2.5);if(ap>0){light(fx,fyy,200*pu,'#fff2c0',ap);glow(fx,fyy,64*pu,'#fff6d0',.6*ap);glow(fx,fyy,22,'#ffffff',.9*ap);
+  const fx=(LW/2+31)*PX,fyy=(fy+12)*PX,pu=1+.08*Math.sin(t*2.5);if(ap>0){light(fx,fyy,200*pu,'#fff2c0',ap);glow(fx,fyy,64*pu,'#fff6d0',.6*ap);glow(fx,fyy,22,'#ffffff',.9*ap);
    G.strokeStyle=hex('#fff2c0',.55*ap);G.lineWidth=2;G.beginPath();G.ellipse(fx,fyy-40,15,5,0,0,7);G.stroke();
    for(let i=0;i<8;i++){const a=-Math.PI/2+(i-3.5)*.28+Math.sin(t*.6)*.05;G.save();G.translate(fx,fyy);G.rotate(a);const g=G.createLinearGradient(0,0,0,-300);g.addColorStop(0,`rgba(255,240,200,${.18*ap})`);g.addColorStop(1,'rgba(255,240,200,0)');G.fillStyle=g;G.beginPath();G.moveTo(-2,0);G.lineTo(-12,-300);G.lineTo(12,-300);G.lineTo(2,0);G.fill();G.restore()}}
   if(v>0){if(Math.random()<dt*30)spawn({x:Math.random()*W,y:H-40-Math.random()*30,vx:(Math.random()-.5)*.6,vy:-1.5-Math.random()*2,col:Math.random()<.3?'#fff0c0':'#ff8a2a',life:1.6+Math.random()*1.4,len:6,drag:.995});
@@ -234,15 +239,21 @@ SC.E6={cap:'Pillar of Fire · a deep-cut blackout, then the sky cracks, an angel
    G.strokeStyle=`rgba(255,246,208,${.2*(1-rk)})`;G.lineWidth=14;G.beginPath();G.ellipse(W/2,iy,r*1.15,r*.28,0,0,7);G.stroke();
    if(hold&&Math.random()<dt*40)spawn({x:W/2+(Math.random()-.5)*40,y:iy-Math.random()*400,vx:(Math.random()-.5)*2,vy:-.5,col:'#fff2c0',life:.8,len:4})}
   stepP(dt);compose(.6);deepCut(uu,'Huldah','Pillar of Fire','#fff2c0',D);banner('Huldah','Pillar of Fire','#fff2c0',100,H*.34,cl((u-2.4)*4)*(u<LP-.4?1:(LP-u)/.4),1+.18*(1-ease(cl((u-2.4)*4))));hud(7000)}};
-// ---- Climber B v2: the flame climbs from a dark altar room, up the tower, out past the steeple, into space ----
-const WH=2400;
-const SKY=[[0,'#05030c'],[180,'#0c0724'],[420,'#22164e'],[620,'#5a2a78'],[800,'#c0506a'],[930,'#f09a4a'],[1000,'#f6b25a']];
-function skyCol(y){y=cl(y,0,1000);for(let i=1;i<SKY.length;i++)if(y<=SKY[i][0]){const [y0,c0]=SKY[i-1],[y1,c1]=SKY[i];return lerpHex(c0,c1,Math.round((y-y0)/(y1-y0)*10)/10)}return SKY[SKY.length-1][1]}
-const AMB=[[0,[196,186,246]],[400,[214,204,252]],[1000,[255,244,236]],[1012,[96,88,136]],[1450,[66,64,116]],[2100,[58,56,106]],[2150,[24,22,44]],[2400,[24,22,44]]];
-function ambAt(y){y=cl(y,0,WH);for(let i=1;i<AMB.length;i++)if(y<=AMB[i][0]){const [y0,a]=AMB[i-1],[y1,b]=AMB[i],k=(y-y0)/(y1-y0||1);return a.map((v,j)=>Math.round(v+(b[j]-v)*k))}return AMB[AMB.length-1][1]}
-function steepleHW(y){return y<330?0:y<480?5:y<640?9:y<820?16:28}
+// ---- Climber B v3: inside a big cut-away church; sky outside the walls; flame grows and changes colour ----
+const WH=3600,SKYH=2300;
+const SKY=[[0,'#05030c'],[300,'#0c0724'],[800,'#22164e'],[1300,'#5a2a78'],[1800,'#c0506a'],[2150,'#f09a4a'],[2300,'#f6b25a']];
+function skyCol(y){y=cl(y,0,SKYH);for(let i=1;i<SKY.length;i++)if(y<=SKY[i][0]){const [y0,c0]=SKY[i-1],[y1,c1]=SKY[i];return lerpHex(c0,c1,Math.round((y-y0)/(y1-y0)*10)/10)}return SKY[SKY.length-1][1]}
+const SECT=[[190,0],[250,13],[400,24],[700,38],[1150,54],[1700,72],[2300,100]]; // [top y, interior half-width] for y >= top
+function hwAt(y){let h=0;for(const [y0,w] of SECT)if(y>=y0)h=w;return h}
+const WALL=5;
+function outerAt(y){if(y<172)return 0;if(y<250)return Math.round((y-172)/78*(13+WALL));
+  const h=hwAt(y);let o=h+WALL;for(let i=1;i<SECT.length-1;i++){const ys=SECT[i+1][0],wu=SECT[i][1],wl=SECT[i+1][1],dw=wl-wu;if(y<ys&&y>=ys-dw)o=Math.max(o,wl+WALL-(ys-y))}return o}
+const AMB_IN=[[0,[40,38,78]],[2300,[40,38,78]],[2330,[52,50,96]],[3300,[52,50,96]],[3340,[24,22,44]],[3600,[24,22,44]]];
+const AMB_OUT=[[0,[200,190,250]],[1000,[214,204,252]],[2300,[255,244,236]]];
+function lerpA(tab,y){y=cl(y,tab[0][0],tab[tab.length-1][0]);for(let i=1;i<tab.length;i++)if(y<=tab[i][0]){const [y0,a]=tab[i-1],[y1,b]=tab[i],k=(y-y0)/(y1-y0||1);return a.map((v,j)=>Math.round(v+(b[j]-v)*k))}return tab[tab.length-1][1]}
+const rgb=a=>`rgb(${a[0]},${a[1]},${a[2]})`;
 const FLAME=[{n:'Red',p:['#ffe0d0','#ff8a6a','#e8362a','#a81a1a','#5a0a10','#2a0408'],l:'#ff4a3a'},{n:'Orange',p:FIRE,l:'#ff9a3a'},{n:'Blue',p:BLUE,l:'#5aa0ff'},
- {n:'Purple',p:['#ffffff','#f0d8ff','#c88aff','#8a4aff','#4a1aa8','#1e0a4a'],l:'#b06aff'},{n:'White',p:['#ffffff','#ffffff','#fff8e8','#ffe8b0','#e8c070','#8a6a3a'],l:'#fff4e0'}];
+ {n:'Purple',p:['#ffffff','#f0d8ff','#c88aff','#8a4aff','#4a1aa8','#1e0a4a'],l:'#b06aff'},{n:'White',p:['#ffffff','#fffbe8','#ffe9b0','#f5c860','#c08a30','#6a4a20'],l:'#fff4e0'}];
 function flameAt(p){const s=cl(p)*4,i=Math.min(3,Math.floor(s)),k=Math.round((s-i)*6)/6;const A=FLAME[i],B=FLAME[i+1];return {name:k<.5?A.n:B.n,pal:A.p.map((c,j)=>lerpHex(c,B.p[j],k)),light:lerpHex(A.l,B.l,k)}}
 const RAR={1:['Spark','#d8c8a8'],2:['Flare','#7ad0ff'],3:['Firebrand','#ff9a3a'],4:['Flamethrower','#ff5a3a'],5:['Fiery Furnace','#c88aff'],6:['Pillar of Fire','#fff2c0']};
 const BIRDS=[{n:'Cardinal',r:1,w:45,c:{b:'#c8202a',w:'#8a1018',h:'#e02830',e:'#000000',k:'#ff9a2a',t:'#8a1018'},sp:34},
@@ -256,85 +267,91 @@ const ASTRO=['..wwwww...','.wgggggw..','.wgvvvgw..','.wgvvvgw..','.wgggggw..','.
 const DUDS=['A dusty hymnal.','Leviticus commentary, vol. 9.','Someone\'s sermon notes.','A church budget from 1974.','Just a very old Bible dictionary.','A choir folder. Missing the alto part.','Potluck sign-up sheets.'];
 function pickBird(){let r=Math.random()*100;for(const b of BIRDS){if((r-=b.w)<0)return b}return BIRDS[0]}
 function flipRow(r){return [...r].reverse().join('')}
-function buildWorld(){const b=buf(LW,WH);target(b);seed=31;const cx=LW/2;const books=[],wins=[],opens=[];
-  // exterior sky 0..1000
-  for(let y=0;y<1000;y++){const col=skyCol(y);px(0,y,col,LW,1)}
-  for(let i=0;i<260;i++){const y=R()*620;if(R()<y/620*1.2)continue;px(R()*LW,y,R()<.2?'#ff8ae8':R()<.5?'#7ad8ff':'#f0f0ff')}
-  // magenta nebula vortex (astronaut inspo)
-  for(let i=0;i<900;i++){const a=R()*Math.PI*6,d=a*4.2+R()*6,x=40+Math.cos(a)*d*1.2,y=120+Math.sin(a)*d*.55;if(R()<.6)px(x,y,R()<.5?'#7a2a8a':R()<.6?'#b04aa8':'#3ad0ff')}
-  // clouds
-  for(let i=0;i<9;i++){const x=R()*LW,y=700+R()*200,w=20+R()*30;for(let k=0;k<w;k+=2)px(x+k,y-Math.round(Math.sin(k/w*Math.PI)*5),'#f0b0a0',2,Math.round(Math.sin(k/w*Math.PI)*5)+2)}
-  // distant hills + amber city at the horizon
-  for(let x=0;x<LW;x++){const h=Math.round(18+10*Math.sin(x*.05)+6*Math.sin(x*.13));px(x,1000-h,'#6a3050',1,h);if(x%9<6){const bh=4+((x*7)%11);px(x,1000-h-bh+4,'#4a2040',1,bh)}if(R()<.18)px(x,1000-h+3+R()*10,'#ffd27a')}
-  // steeple
-  for(let y=312;y<1000;y++){const hw=steepleHW(y);if(!hw)continue;for(let x=cx-hw;x<=cx+hw;x++){const sh=((x+((y>>2)&1)*2)%4===0)||y%4===0;px(x,y,x===cx-hw?'#6a5a9a':x===cx+hw?'#120e22':sh?'#1e1a34':'#2c2648')}
-    if(steepleHW(y-1)!==hw){px(cx-hw-2,y,'#4a4070',hw*2+5,3);px(cx-hw-3,y-5,'#3a3458',2,5);px(cx+hw+2,y-5,'#3a3458',2,5)}}
-  cross(cx,300,'#e8c56a');[[560,4],[720,6],[900,10]].forEach(([y,w])=>{for(let k=-w;k<=w;k+=w*2||1){lancet(cx+k,y,4,14,['#ffd27a','#ff9a4a'],'#1a1020');wins.push([cx+k,y+7,'#ffd27a',50])}});
-  // parapet
-  px(0,1000,'#3a3450',LW,12);for(let x=0;x<LW;x+=12)px(x,992,'#3a3450',7,8);px(0,1011,'#22203a',LW,1);
-  // upper tower 1012..1450 with openings to the sky
-  const UP={b:'#2c3a58',b2:'#26324e',b3:'#34466a',m:'#1a2236'};for(let y=1012;y<1450;y++)for(let x=0;x<LW;x++){const row=(y/5|0),off=row%2?6:0,mort=(y%5==0)||((x+off)%12==0);const n=R();px(x,y,mort?UP.m:(n<.1?UP.b2:n<.2?UP.b3:UP.b))}
-  function opening(ox,oy,w,h,louver){for(let y=0;y<h;y++){let hw=w/2;if(y<w*.6){const q=1-y/(w*.6);hw=w/2*Math.sqrt(Math.max(0,1-q*q))}for(let x=-Math.floor(hw);x<=Math.floor(hw);x++){const edge=Math.abs(x)>=Math.floor(hw)-0;
-      const sky=skyCol(860+(oy+y-1012)*.25);px(ox+x,oy+y,edge?'#4a5a80':(louver&&y%5<2)?'#14182a':sky)}}opens.push([ox,oy+h/2,w,h])}
-  opening(30,1050,26,90,0);opening(LW-30,1050,26,90,0);opening(cx,1130,30,100,0);opening(30,1210,22,80,1);opening(LW-30,1210,22,80,1);opening(30,1330,18,70,1);opening(LW-30,1330,18,70,1);
-  for(let x=0;x<LW;x+=1)px(x,1040,'#4a3420',1,4);
-  // tower interior 1450..2100 with bookshelves
-  for(let y=1450;y<2100;y++)for(let x=0;x<LW;x++){const row=(y/5|0),off=row%2?6:0,mort=(y%5==0)||((x+off)%12==0);const n=R();px(x,y,mort?DUN.m:(n<.08?DUN.b2:n<.16?DUN.b3:DUN.b))}
-  column(10,1012,2100,'#3a4c70','#1a2236');column(LW-16,1012,2100,'#3a4c70','#1a2236');
-  [[30,1480],[LW-30,1560],[30,1720],[LW-30,1830],[30,1960]].forEach(([x,y],i)=>{lancet(x,y,14,50,GLASS_A,'#0a0a14',i);wins.push([x,y+25,'#6a7cff',70])});
+// a drawn teardrop flame: rounded base, tapered swaying tip, layered core, ragged licking edge, small detached licks
+function flame(fx,by,h,wd,pal,t){const Hh=Math.max(4,Math.round(h*(1+.06*Math.sin(t*9)+.05*Math.sin(t*13.7))));
+  for(let yy=0;yy<=Hh;yy++){const s=yy/Hh;const prof=s<.3?Math.pow(s/.3,.55):Math.pow(Math.max(0,1-(s-.3)/.7),.8);
+    const hw=wd/2*prof*(1+.22*(vnoise(s*3.5-t*4.5,t*.7)-.5));const xo=Math.sin(s*2.6-t*5)*s*s*wd*.3+Math.sin(t*3.1)*s*wd*.08;
+    for(let x=Math.floor(-hw-1);x<=Math.ceil(hw+1);x++){const d=Math.abs(x+.5-xo)/Math.max(.6,hw);if(d>1)continue;
+      const e=Math.sqrt(d*d*.8+Math.pow(Math.max(0,s-.04),1.25)*.6)+(vnoise(x*.7+t*2,s*7-t*8)-.5)*.14;
+      px(fx+x,by-yy,pal[e<.3?0:e<.46?1:e<.64?2:e<.82?3:4])}}
+  for(let i=0;i<3;i++){const ph=(t*1.7+i*.37)%1,ly=by-Hh-ph*Hh*.45,lx=fx+Math.sin(t*4+i*2)*wd*.18+Math.sin(ph*6)*wd*.1,r=(1-ph)*wd*.16;if(r>.5)px(lx-r/2,ly,pal[ph<.4?2:3],Math.max(1,r),Math.max(1,r*1.5))}}
+function buildWorld(){const b=buf(LW,WH);target(b);seed=31;const cx=LW/2;const books=[],wins=[],torches=[];
+  // sky
+  for(let y=0;y<SKYH;y++)px(0,y,skyCol(y),LW,1);
+  for(let i=0;i<500;i++){const y=R()*1400;if(R()<y/1400*1.3)continue;px(R()*LW,y,R()<.2?'#ff8ae8':R()<.5?'#7ad8ff':'#f0f0ff')}
+  for(let i=0;i<1100;i++){const a=R()*Math.PI*6,d=a*4.4+R()*6,x=34+Math.cos(a)*d*1.1,y=330+Math.sin(a)*d*.55;if(R()<.6)px(x,y,R()<.5?'#7a2a8a':R()<.6?'#b04aa8':'#3ad0ff')}
+  for(let i=0;i<16;i++){const x=R()*LW,y=1650+R()*560,w=16+R()*30;for(let k=0;k<w;k+=2){const hh=Math.round(Math.sin(k/w*Math.PI)*5);px(x+k,y-hh,'#f0b0a0',2,hh+2)}}
+  for(let x=0;x<LW;x++){const h=Math.round(22+10*Math.sin(x*.05)+6*Math.sin(x*.13));px(x,SKYH-h,'#6a3050',1,h);if(x%9<6){const bh=4+((x*7)%11);px(x,SKYH-h-bh+4,'#4a2040',1,bh)}if(R()<.18)px(x,SKYH-h+3+R()*10,'#ffd27a')}
+  // church cross-section, row by row
+  const ST={b:'#2c3a58',b2:'#26324e',b3:'#34466a',m:'#1a2236'};
+  for(let y=172;y<WH;y++){const h=y<190?0:hwAt(y),o=outerAt(y);
+    for(let x=cx-o;x<=cx+o;x++){if(x<0||x>=LW)continue;const ax=Math.abs(x-cx);
+      if(ax<h&&y>=250){ // interior back wall
+        const row=(y/5|0),off=row%2?6:0,mort=(y%5==0)||((x+off)%12==0),n=R(),P2=y>3300?{b:'#241a34',b2:'#1e162c',b3:'#2c2040',m:'#120c1c'}:ST;px(x,y,mort?P2.m:(n<.08?P2.b2:n<.16?P2.b3:P2.b))}
+      else if(ax<h+WALL&&y>=250){px(x,y,ax===h+WALL-1?'#6a5a9a':ax===h?'#120e22':((y>>2)%2?'#3a3458':'#342e50'))} // wall
+      else { // roof / spire shingles
+        const sh=((x+((y>>2)&1)*2)%4===0)||y%4===0;px(x,y,ax>=o-1?'#6a5a9a':sh?'#1e1a34':'#2c2648')}}}
+  cross(cx,156,'#e8c56a');
+  // pinnacles at each roof step
+  for(let i=1;i<SECT.length-1;i++){const ys=SECT[i+1][0],wl=SECT[i+1][1];[-1,1].forEach(d=>{const x=cx+d*(wl+WALL-1);for(let k=0;k<10;k++)px(x-Math.floor((10-k)/4),ys-k,'#3a3458',Math.max(1,Math.floor((10-k)/2)),1);px(x,ys-12,'#e8c56a',1,2)})}
+  // stained glass inside, fancier higher up
+  for(let y=380,i=0;y<3250;y+=150,i++){const h=hwAt(y+30);if(h<14)continue;const glass=y<1200?['#ff5aa8','#b04aff','#ffd27a','#3ad0ff','#5a8cff']:y<2300?GLASS_B:GLASS_A;const ww=Math.min(22,Math.max(8,h*.32|0)),side=i%2?1:-1,x=h<30?cx:cx+side*(h*.55|0);
+    lancet(x,y,ww,Math.min(70,ww*3),glass,'#0a0a14',i);wins.push([x,y+Math.min(35,ww*1.5),glass[i%glass.length],ww*3])}
+  // wall torches in the steeple and tower
+  for(let y=300,i=0;y<3260;y+=120,i++){const h=hwAt(y);if(h<16)continue;const side=i%2?1:-1,x=cx+side*(Math.min(h,88)-5);px(x-1,y,'#5a4030',3,2);px(x,y+2,'#3a2a20',1,6);torches.push([x,y-1])}
+  // floors in the big tower
+  for(const y of [2700,3060]){px(0,y,'#1a2236',LW,3);px(0,y+3,'#2a3550',LW,1);px(cx-14,y,'#0c1020',28,4)}
+  // bookshelves
   const BKC=['#7a2a2a','#2a4a7a','#2a6a3a','#6a4a1a','#4a2a6a','#8a6a2a','#3a3a3a','#6a1a3a'];
-  [[56,1600],[LW-86,1680],[56,1800],[LW-86,1900],[56,2010]].forEach(([x,y])=>{px(x-2,y-2,'#3a2010',34,40);for(let r=0;r<3;r++){const sy=y+r*12;px(x,sy+10,'#5a341a',30,2);let bx=x+1;while(bx<x+28){const w=2+(R()<.3?1:0),h=6+Math.floor(R()*4);if(R()<.12){bx+=2;continue}const col=BKC[Math.floor(R()*BKC.length)];px(bx,sy+10-h,col,w,h);px(bx,sy+10-h+2,'#d8b870',w,1);books.push({x:bx,y:sy+10-h,w,h,id:books.length});bx+=w+(R()<.2?1:0)}}});
-  // altar room 2100..2400: dark, vaulted, rose window, candles
-  const AL={b:'#241a34',b2:'#1e162c',b3:'#2c2040',m:'#120c1c'};for(let y=2100;y<WH;y++)for(let x=0;x<LW;x++){const row=(y/5|0),off=row%2?6:0,mort=(y%5==0)||((x+off)%12==0);const n=R();px(x,y,mort?AL.m:(n<.08?AL.b2:n<.16?AL.b3:AL.b))}
-  for(let x=0;x<LW;x++){const yy=2100+Math.round(28*Math.sin(x/LW*Math.PI));px(x,2100,'#1a1428',1,yy-2100+3)}
-  const rx=cx,ry=2215;for(let a=0;a<Math.PI*2;a+=.02)for(let r=6;r<32;r++){const x=rx+Math.cos(a)*r,y=ry+Math.sin(a)*r,seg=Math.floor(a/(Math.PI/6));px(x,y,r%9<1||Math.abs(Math.sin(a*6))<.06?'#0a0a14':['#3b6fd8','#c43a6a','#e8b03a','#7a3ac8'][(seg+(r>18?1:0))%4])}
-
-  [[24],[LW-26]].forEach(([x])=>{px(x,WH-70,'#8a6a2a',3,44);px(x-3,WH-28,'#8a6a2a',9,3);px(x,WH-76,'#f0e8d0',3,6)});
-  floor(WH-26,'#1e1830','#141020');
-  const lamps=lampstand(cx,WH-46);target();
-  return {b,books,wins,opens,lamps}}
-SC.B={cap:'B · Your flame climbs from the dark altar room up the tower, out past the steeple, and into space. It grows and shifts colour as you score: red, orange, blue, purple, white. Tap birds, an astronaut, or books on the shelves to find icons.',
+  [[24,1950],[124,1780],[40,1450],[106,1260],[18,2520],[LW-52,2600],[18,2860],[LW-52,2960],[18,3150]].forEach(([x,y])=>{px(x-2,y-2,'#3a2010',34,40);for(let r=0;r<3;r++){const sy=y+r*12;px(x,sy+10,'#5a341a',30,2);let bx=x+1;while(bx<x+28){const w=2+(R()<.3?1:0),h=6+Math.floor(R()*4);if(R()<.12){bx+=2;continue}px(bx,sy+10-h,BKC[Math.floor(R()*BKC.length)],w,h);px(bx,sy+10-h+2,'#d8b870',w,1);books.push({x:bx,y:sy+10-h,w,h,id:books.length});bx+=w+(R()<.2?1:0)}}});
+  // altar room: vault, rose window, candles
+  for(let x=0;x<LW;x++){const yy=3300+Math.round(28*Math.sin(x/LW*Math.PI));px(x,3300,'#1a1428',1,yy-3300+3)}
+  const rx=cx,ry=3420;for(let a=0;a<Math.PI*2;a+=.02)for(let r=6;r<32;r++){const x=rx+Math.cos(a)*r,y=ry+Math.sin(a)*r,seg=Math.floor(a/(Math.PI/6));px(x,y,r%9<1||Math.abs(Math.sin(a*6))<.06?'#0a0a14':['#3b6fd8','#c43a6a','#e8b03a','#7a3ac8'][(seg+(r>18?1:0))%4])}
+  wins.push([rx,ry,'#8a6aff',45]);
+  [24,LW-26].forEach(x=>{px(x,WH-70,'#8a6a2a',3,44);px(x-3,WH-28,'#8a6a2a',9,3);px(x,WH-76,'#f0e8d0',3,6)});
+  floor(WH-26,'#1e1830','#141020');const lamps=lampstand(cx,WH-46);target();return {b,books,wins,torches,lamps}}
+SC.B={cap:'B · Your flame climbs from the dark altar room through a big cut-away church: inside the tower, then up a steeple that narrows in stages, with the sky outside the walls, and finally into space. Tap birds, the astronaut, or glinting books to find icons.',
  init(){this.w=buildWorld();this.reset()},
  reset(){this.ct=0;this.birds=[];this.astro=null;this.trail=[];this.clicked=new Set();this.cam=WH-LH},
- climbP(){const H0=2,C=30;return ease(cl((this.ct-H0)/C))},
- frame(t,dt){if(!paused)this.ct+=dt;if(this.ct>42)this.reset();const p=this.climbP(),w=this.w;
-  const wy=(WH-47)+(190-(WH-47))*p;const cam=Math.round(cl(wy-LH*.6,0,WH-LH));this.cam=cam;FB.set(w.b.d.subarray(cam*LW,(cam+LH)*LW));
-  const fl=flameAt(p),moving=p>0&&p<1,fx=LW/2+Math.sin(t*2.2)*(moving?6:1.5),fy=wy-cam;this.fx=fx;this.fy=fy;
+ climbP(){return ease(cl((this.ct-2)/36))},
+ frame(t,dt){if(!paused)this.ct+=dt;if(this.ct>48)this.reset();const p=this.climbP(),w=this.w;
+  const wy=(WH-47)+(120-(WH-47))*p;const cam=Math.round(cl(wy-LH*.6,0,WH-LH));this.cam=cam;FB.set(w.b.d.subarray(cam*LW,(cam+LH)*LW));
+  const fl=flameAt(p),moving=p>0&&p<1,fx=LW/2+Math.sin(t*1.7)*(moving?4:0),fy=wy-cam;
+  // torches (small drawn flames)
+  for(const [x,y] of w.torches){const sy=y-cam;if(sy>-10&&sy<LH+10)flame(x,sy,6,4,FIRE,t*1.3+x)}
   // birds
-  const skyTop=Math.max(560,cam+16),skyBot=Math.min(975,cam+LH-16);
+  const skyTop=Math.max(1200,cam+16),skyBot=Math.min(2270,cam+LH-16);
   if(skyBot-skyTop>30&&this.birds.length<3&&Math.random()<dt*.55){const B=pickBird(),dir=Math.random()<.5?1:-1;this.birds.push({B,dir,x:dir>0?-14:LW+2,y:skyTop+Math.random()*(skyBot-skyTop),ph:Math.random()*6})}
   this.birds=this.birds.filter(b=>{b.x+=b.dir*b.B.sp*dt;b.y+=Math.sin(t*2+b.ph)*.15;return b.x>-30&&b.x<LW+30});
   for(const b of this.birds){const up=Math.sin(t*(b.B.n==='Eagle'?5:12)+b.ph)>0,rows=(up?BIRD_UP:BIRD_DN).map(r=>b.dir>0?r:flipRow(r));spr(rows,Math.round(b.x),Math.round(b.y-cam),b.B.c,b.B.k||1)}
-  // astronaut
-  if(!this.astro&&cam<300&&Math.random()<dt*.35){const d=Math.random()<.5?1:-1;this.astro={x:d>0?-12:LW+2,y:60+Math.random()*180,d}}
+  if(!this.astro&&cam<650&&Math.random()<dt*.35){const d=Math.random()<.5?1:-1;this.astro={x:d>0?-12:LW+2,y:60+Math.random()*480,d}}
   if(this.astro){const a=this.astro;a.x+=a.d*7*dt;if(a.x<-20||a.x>LW+20)this.astro=null;else spr(ASTRO,Math.round(a.x),Math.round(a.y-cam+Math.sin(t*1.5)*2),ASTROC,1)}
-  // flame
-  tongue(fx,fy+6,-Math.PI/2,12+20*p+(moving?6:0),4+5*p,fl.pal,t*2.2,.95);
-  // light: ambient follows height (dark altar, tower blue, open sky)
-  const g=M.createLinearGradient(0,0,0,H);for(let i=0;i<=18;i++){const a=ambAt(cam+i/18*LH);g.addColorStop(i/18,`rgb(${a[0]},${a[1]},${a[2]})`)}
-  M.globalCompositeOperation='source-over';M.fillStyle=g;M.fillRect(0,0,W,H);M.globalCompositeOperation='lighter';G.globalCompositeOperation='source-over';G.clearRect(0,0,W,H);G.globalCompositeOperation='lighter';
-  w.wins.forEach(([x,y,col,r])=>{const sy=(y-cam)*PX;if(sy>-150&&sy<H+150)light(x*PX,sy,r*2,col,.5)});
-  w.opens.forEach(([x,y,ww])=>{const sy=(y-cam)*PX;if(sy>-200&&sy<H+200){light(x*PX,sy,ww*6,'#ffb070',.55);glow(x*PX,sy,ww*3,'#ffb070',.1)}});
+  // the climbing flame
+  const fh=7+17*p+(moving?2:0),fw=5+9*p;flame(Math.round(fx),Math.round(fy+4),fh,fw,fl.pal,t);
+  // lighting: dark inside, bright sky outside the walls
+  M.globalCompositeOperation='source-over';const g=M.createLinearGradient(0,0,0,H);for(let i=0;i<=12;i++)g.addColorStop(i/12,rgb(lerpA(AMB_IN,cam+i/12*LH)));M.fillStyle=g;M.fillRect(0,0,W,H);
+  for(let sy=0;sy<LH;sy+=2){const y=cam+sy;if(y>=SKYH+40)break;const o=y<172?-1:outerAt(y);M.fillStyle=rgb(lerpA(AMB_OUT,y));if(o<0){M.fillRect(0,sy*PX,W,PX*2)}else{const l=(LW/2-o)*PX;if(l>0){M.fillRect(0,sy*PX,l,PX*2);M.fillRect(W-l,sy*PX,l,PX*2)}}}
+  M.globalCompositeOperation='lighter';G.globalCompositeOperation='source-over';G.clearRect(0,0,W,H);G.globalCompositeOperation='lighter';
+  w.wins.forEach(([x,y,col,r])=>{const sy=(y-cam)*PX;if(sy>-150&&sy<H+150)light(x*PX,sy,r*2.2,col,.45)});
+  w.torches.forEach(([x,y],i)=>{const sy=(y-cam)*PX;if(sy>-120&&sy<H+120){const f=.9+.1*Math.sin(t*9+i);light(x*PX,sy-6,95*f,'#ff9a3a',.85);glow(x*PX,sy-8,10,'#ffd27a',.5)}});
   [[25.5,WH-76],[LW-24.5,WH-76]].forEach(([x,y],i)=>{const sy=(y-cam)*PX;if(sy<H+60){const f=.9+.1*Math.sin(t*8+i);light(x*PX,sy,90*f,'#ffb44a',.8);glow(x*PX,sy-4,6,'#fff2c0',1)}});
-  {const sy=(2215-cam)*PX;if(sy<H+100)light(W/2,sy,90,'#8a6aff',.35)}
   w.lamps.forEach(([x,y],i)=>{if(i===3)return;const sx=x*PX,sy=(y-cam)*PX;if(sy>H+50)return;const f=.85+.15*Math.sin(t*9+i*2);light(sx,sy,46*f,'#ffb44a',.7);glow(sx,sy-3,6*f,'#ffe9a0',1);G.fillStyle='#fff2c0';G.fillRect(sx-1,sy-6-f,3,5)});
-  // book glints
-  if(cam>1350)for(const bk of w.books){if(this.clicked.has(bk.id))continue;const ph=(t*.7+bk.id*.618)%7;if(ph<.25){const sx=(bk.x+bk.w/2)*PX,sy=(bk.y+1-cam)*PX;glow(sx,sy,10,'#fff2c0',.9*(1-Math.abs(ph-.125)*8))}}
+  if(cam>1100)for(const bk of w.books){if(this.clicked.has(bk.id))continue;const ph=(t*.7+bk.id*.618)%7;if(ph<.25){const sy=(bk.y+1-cam)*PX;if(sy>-20&&sy<H+20)glow((bk.x+bk.w/2)*PX,sy,10,'#fff2c0',.9*(1-Math.abs(ph-.125)*8))}}
   for(const b of this.birds)if(b.B.glow)glow((b.x+6)*PX,(b.y+2-cam)*PX,26,'#fff6d0',.7);
   if(this.astro){const a=this.astro;light((a.x+5)*PX,(a.y+6-cam)*PX,60,'#c8d0ff',.5);glow((a.x+5)*PX,(a.y+6-cam)*PX,22,'#b04aff',.3)}
-  this.trail.push([fx*PX,(wy+2)*PX]);if(this.trail.length>40)this.trail.shift();
-  this.trail.forEach(([x,y],i)=>{const k=i/this.trail.length;light(x,y-cam*PX,50*k+10,fl.light,.16*k);glow(x,y-cam*PX,5*k,fl.light,.22*k)});
-  const wx=fx*PX,wyy=fy*PX,sz=.7+.6*p;light(wx,wyy,200*sz,fl.light,1);light(wx,wyy,80*sz,'#ffffff',.45);glow(wx,wyy,40*sz,fl.light,.6);glow(wx,wyy,12*sz,'#ffffff',1);
-  if(moving&&Math.random()<dt*25)spawn({x:wx+(Math.random()-.5)*14,y:wyy+cam*PX+6,vx:(Math.random()-.5)*.5,vy:1+Math.random(),col:fl.light,life:1.1,len:4,drag:.97});
+  this.trail.push([fx*PX,(wy-fh*.3)*PX]);if(this.trail.length>40)this.trail.shift();
+  this.trail.forEach(([x,y],i)=>{const k=i/this.trail.length;light(x,y-cam*PX,40*k+10,fl.light,.14*k)});
+  const wx=fx*PX,wyy=(fy+4-fh*.35)*PX,sz=.7+.6*p;light(wx,wyy,190*sz,fl.light,1);light(wx,wyy,70*sz,'#ffffff',.35);glow(wx,wyy,34*sz,fl.light,.4);glow(wx,(fy+2)*PX,10*sz,'#ffffff',.6);
+  if(moving&&Math.random()<dt*18)spawn({x:wx+(Math.random()-.5)*10,y:(fy+2)*PX+cam*PX,vx:(Math.random()-.5)*.5,vy:.8+Math.random(),col:fl.light,life:1,len:4,drag:.97});
   stepP(dt,cam*PX);compose(.7);
-  const deg=7000*p;hud(deg);text('Flame: '+fl.name,18,46,12,fl.light,'left',700,'rgba(0,0,0,.6)');
-  if(paused)text('PAUSED',W/2,24,14,'#ffffff','center')},
+  hud(7000*p);text('Flame: '+fl.name,18,46,12,fl.light,'left',700,'rgba(0,0,0,.6)');if(paused)text('PAUSED',W/2,24,14,'#ffffff','center')},
  click(sx,sy){const wx=sx/PX,wy=sy/PX+this.cam,at=(x,y)=>[x*PX,(y-this.cam)*PX];
   for(const b of this.birds){const bx=b.x+6*(b.B.k||1),by=b.y+3*(b.B.k||1);if(Math.hypot(wx-bx,wy-by)<12*(b.B.k||1)){this.birds.splice(this.birds.indexOf(b),1);found(b.B.n,b.B.r,...at(bx,by));return true}}
   if(this.astro){const a=this.astro;if(Math.hypot(wx-(a.x+5),wy-(a.y+6))<14){this.astro=null;found('Astronaut',5,...at(a.x+5,a.y+6));return true}}
   for(const bk of this.w.books){if(wx>=bk.x-1&&wx<=bk.x+bk.w+1&&wy>=bk.y-1&&wy<=bk.y+bk.h+1){if(this.clicked.has(bk.id)){toast('You already checked that one.','#9a90b0');return true}this.clicked.add(bk.id);const r=Math.random();
      if(r<.03)found('Codex Sinaiticus',6,...at(bk.x,bk.y));else if(r<.15)found('Codex',5,...at(bk.x,bk.y));else toast(DUDS[Math.floor(Math.random()*DUDS.length)],'#b8b0c8');return true}}
   return false}};
+
 
 // ---------- runner ----------
 let cur=null,curK='',t0=0,last=0,paused=false;const cap=document.getElementById('cap'),toastEl=document.getElementById('toast'),foundEl=document.getElementById('found');
