@@ -1,6 +1,6 @@
 /* Lampstand question bank.
    c: S Scripture, H Church history, A Apologetics evidence, T Theology and languages.
-   a: tiers 1 Ember (10), 2 Flare (15, looks rare but is not), 3 Flame (30), 4 Blaze (60), 5 Furnace (85), 6 Pillar of Fire (100).
+   a: tiers 1 Spark (10), 2 Flare (15, looks rare but is not), 3 Flame (30), 4 Blaze (60), 5 Furnace (85), 6 Pillar of Fire (100).
    Rule: at most three Pillar of Fire (tier 6) answers per prompt, so the top tier stays the deepest cut.
    Entries are separated by ";". Inside an entry: aliases with "|" (first is the display name),
    "~note" adds a teaching line, "^label" adds a tradition label. */

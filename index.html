@@ -77,7 +77,7 @@ input{font:inherit}
 #gauge .mk::after{content:'';width:12px;height:1px;background:currentColor;opacity:.8}
 #gauge .mk.passed{color:var(--gold2)}
 #gauge .mk.hide span{display:none}
-#gauge .mk.flash{animation:mflash 1.6s ease-out}
+#gauge .mk.mf{animation:mflash 1.6s ease-out}
 @keyframes mflash{0%{color:#fff;text-shadow:0 0 12px #ffb347}100%{color:var(--gold2)}}
 #gauge .cap{position:absolute;right:-6px;bottom:-22px;font:600 10px var(--display);letter-spacing:.2em;color:var(--mist2)}
 #gauge .cap.t{bottom:auto;top:-20px;color:var(--gold)}
@@ -819,7 +819,7 @@ const Gauge = (() => {
       tip.style.bottom = p + '%'; read.style.bottom = p + '%'; read.textContent = fmt(d) + '°';
       marks.forEach((mk, i) => mk.classList.toggle('passed', d >= MARKS[i].t));
     },
-    flash(m) { const mk = marks[MARKS.indexOf(m)]; mk.classList.remove('flash'); void mk.offsetWidth; mk.classList.add('flash'); }
+    flash(m) { const mk = marks[MARKS.indexOf(m)]; mk.classList.remove('mf'); void mk.offsetWidth; mk.classList.add('mf'); }
   };
 })();
 
