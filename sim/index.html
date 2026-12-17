@@ -21,7 +21,7 @@ canvas{height:100%;max-width:100vw;aspect-ratio:360/740;image-rendering:auto;cur
 </style></head><body><div id="wrap">
 <div id="bar">
  <div class="row"><span class="lab">Climber</span><button data-s="B">B · Flame climb (full tower)</button><button data-s="A">A · old</button><button data-s="C">C · old</button><button id="pause">Pause climb</button><button id="replay">Replay</button></div>
- <div class="row"><span class="lab">Effects</span><button data-s="E1">Spark</button><button data-s="E4">Flamethrower</button><button data-s="E5">Fiery Furnace</button><button data-s="E6">Pillar of Fire</button></div>
+ <div class="row"><span class="lab">Effects</span><button data-s="E1">Spark</button><button data-s="E2">Flare</button><button data-s="E3">Firebrand</button><button data-s="E4">Flamethrower</button><button data-s="E5">Fiery Furnace</button><button data-s="E6">Pillar of Fire</button></div>
  <div class="row"><span class="lab">Side bar</span><button data-m="glass">Stained glass</button><button data-m="rope">Bell rope</button><button data-m="ladder">Jacob's ladder</button><button data-m="map">Church map</button><button data-m="old">Old line</button></div>
  <div id="cap"></div>
  <div id="found" class="row"></div>
@@ -157,20 +157,6 @@ SC.E1={cap:'Spark · a small, crisp burst from the lampstand. Embers with trails
   beginLight('rgb(36,36,72)');light(W/2,100,120,'#6a7cff',.35);this.lamps.forEach(([x,y],i)=>{const f=.85+.15*Math.sin(t*9+i*2);light(x*PX,y*PX,50*f,'#ffb44a',.6);glow(x*PX,y*PX-3,5*f,'#ffe9a0',1)});
   const k=Math.exp(-Math.max(0,u-.15)*5)*(u>.15);light(ox,oy,160,'#ffc66a',.25+.6*k);glow(ox,oy,30+30*k,'#fff2c0',.3+.6*k);
   stepP(dt);compose(.75);const a=cl((u-.2)*6);banner('Isaiah','Spark','#ffb44a',10,H*.36,a*(u<this.loop-.3?1:(this.loop-u)/.3),1+.15*(1-ease(cl((u-.2)*5))));hud(140)}};
-SC.E4={cap:'Flamethrower · gargoyles charge, then fire layered jets across the nave. Warm fire on cool stone, a little screen shake.',loop:3.4,
- init(){const b=buf(LW,LH);target(b);seed=11;interior(DUN,GLASS_A,[[LW/2,26,26,72]]);this.g=[[0,150,1,0],[LW,250,-1,1.7]];
-  this.g.forEach(([x,y,s])=>{const x0=s>0?x+2:x-22;spr(['..gggggg..','.gGGGGGGg.','gGGeGGeGGg','gGGGGGGGGg','.gGmmmmGg.','..gm..mg..'],x0,y-6,{g:'#1a1a26',G:'#5a5a72',e:'#3a2a20',m:'#0a0a10'},2)});target();this.b=b},
- frame(t,dt){FB.set(this.b.d);beginLight('rgb(34,34,70)');light(W/2,100,120,'#6a7cff',.3);shake=Math.max(0,shake-dt*20);let fired=0;
-  for(const [x,y,s,o] of this.g){const u=((t-o)%this.loop+this.loop)%this.loop;const charge=cl(u/.45),on=u>.45&&u<1.7;let lf=on?ease(cl((u-.45)/.16)):0;if(u>=1.5)lf=cl(1-(u-1.5)/.3)*(u<1.8);
-   const ex=s>0?x+2+6:x-22+6;px(ex,y-2,charge>.1&&u<1.9?'#ff8a2a':'#3a2a20',2,2);px(ex+6,y-2,charge>.1&&u<1.9?'#ff8a2a':'#3a2a20',2,2);
-   const bx=s>0?24:LW-24,full=LW*(s>0?.74:.68),len=full*lf,dir=s>0?0:Math.PI;
-   if(u<.45){glow((ex+4)*PX,(y-1)*PX,20*charge,'#ff8a2a',.8*charge);if(Math.random()<dt*20)spawn({x:bx*PX+s*(40+Math.random()*30),y:y*PX+(Math.random()-.5)*40,vx:-s*2,vy:0,col:'#ff8a2a',life:.3,len:3})}
-   if(lf>0){fired=1;tongue(bx,y,dir,len,13*(0.7+.3*lf),FIRE,t*1.6+o,.9);const x1=bx*PX+s*len*PX;
-    for(let i=0;i<8;i++){const q=i/8;light(bx*PX+s*q*len*PX,y*PX,130,'#ff7a1e',.6*lf)}
-    beam(bx*PX,y*PX,x1,y*PX,[[46,'#ff6a1e',.35,.35],[20,'#ffb43c',.45,.3],[7,'#fff4d0',.8,.3]],lf);glow(bx*PX+s*8,y*PX,46,'#fff0c0',.9*lf);
-    for(let i=0;i<3;i++)if(Math.random()<dt*60)spawn({x:bx*PX+s*Math.random()*len*PX,y:y*PX+(Math.random()-.5)*30,vx:s*(2+Math.random()*3),vy:-.6-Math.random(),g:-.01,col:Math.random()<.4?'#ffe9a0':'#ff8a2a',life:.6+Math.random()*.6,len:6});
-    if(u<.62)shake=3}}
-  stepP(dt);compose(.72);const v=(t%this.loop);banner('Gideon','Flamethrower','#ff8a2a',60,H*.78,cl((v-.5)*5),1+.12*(1-ease(cl((v-.5)*5))));hud(3120)}};
 SC.E5={cap:'Fiery Furnace · the screen goes black around your answer, then the furnace door bursts open: a glowing brick kiln, a living coal bed, heat haze, and a fourth figure who shines.',loop:8,
  init(){const b=buf(LW,LH);target(b);seed=21;const KB={b:'#3a1c16',b2:'#321812',b3:'#4a241a',m:'#170806'};wall(KB);
   // kiln arch: voussoir ring + darker outside
@@ -355,7 +341,7 @@ SC.B={cap:'B · Your flame climbs from the dark altar room through a big cut-awa
 
 
 // ---- side bar styles ----
-let METER=(()=>{try{return localStorage.getItem('lampMeter')||'glass'}catch(e){return 'glass'}})();
+let METER=(()=>{try{return localStorage.getItem('lampMeter')||'map'}catch(e){return 'map'}})();
 const TIERS=[[0,'Spark','#ffb44a'],[300,'Flare','#7ad0ff'],[900,'Firebrand','#ff9a3a'],[2000,'Flamethrower','#ff5a3a'],[3800,'Fiery Furnace','#c88aff'],[6000,'Pillar of Fire','#fff2c0'],[7000]];
 const MT=64,MB=H-86,mf=d=>{d=Math.max(0,d);for(let k=0;k<6;k++){const lo=TIERS[k][0],hi=TIERS[k+1][0];if(d<hi)return (k+(d-lo)/(hi-lo))/6}return 1},my=f=>MB-(MB-MT)*f;
 function tierOf(d){let i=0;for(let k=0;k<6;k++)if(d>=TIERS[k][0])i=k;return i}
@@ -389,14 +375,74 @@ function hud(deg){const t=now;text(Math.round(deg).toLocaleString()+'°',18,24,1
   X.fillStyle=hex('#ffffff',.7);for(let i=0;i<3;i++){const yy=MT+((t*20+i*40)%120);X.fillRect(x0+w/2-1,yy,2,2)}
   X.shadowColor=tc;X.shadowBlur=14;miniFlame(x0+w/2,cy-4,5,tc);X.shadowBlur=0;meterLabel(deg,cy,tc)}
  else if(METER==='map'){ // a minimap of the church: it fills with light up to your height
-  const cx=W-26;const st=[[.82,18],[.82,14],[.62,14],[.62,10],[.42,10],[.42,7],[.24,7],[.24,4],[.1,4],[0,0]];
-  const path=()=>{X.beginPath();X.moveTo(cx-18,MB);st.forEach(([q,w])=>X.lineTo(cx-w,MT+(MB-MT)*q));st.slice().reverse().forEach(([q,w])=>X.lineTo(cx+w,MT+(MB-MT)*q));X.lineTo(cx+18,MB);X.closePath()};
+  const cx=W-18;const st=[[.82,12],[.82,10],[.62,10],[.62,7],[.42,7],[.42,5],[.24,5],[.24,3],[.1,3],[0,0]];
+  const path=()=>{X.beginPath();X.moveTo(cx-12,MB);st.forEach(([q,w])=>X.lineTo(cx-w,MT+(MB-MT)*q));st.slice().reverse().forEach(([q,w])=>X.lineTo(cx+w,MT+(MB-MT)*q));X.lineTo(cx+12,MB);X.closePath()};
   path();X.fillStyle='#120e22';X.fill();X.save();path();X.clip();const g=X.createLinearGradient(0,MB,0,cy);g.addColorStop(0,'#ff6a2a');g.addColorStop(1,tc);X.fillStyle=g;X.globalAlpha=.85;X.fillRect(cx-20,cy,40,MB-cy);X.globalAlpha=1;
   X.fillStyle='rgba(0,0,0,.3)';for(let y=MB;y>MT;y-=8)X.fillRect(cx-20,y,40,1);X.fillStyle=hex('#ffffff',.7);X.fillRect(cx-20,cy,40,2);X.restore();
   path();X.strokeStyle='#6a5a9a';X.lineWidth=2;X.stroke();X.fillStyle='#e8c56a';X.fillRect(cx-1,MT-14,2,12);X.fillRect(cx-4,MT-10,8,2);
-  for(let k=1;k<6;k++){const y=my(mf(TIERS[k][0]));X.fillStyle=deg>=TIERS[k][0]?TIERS[k][2]:hex(TIERS[k][2],.4);X.fillRect(cx-26,y,5,2)}
+  for(let k=1;k<6;k++){const y=my(mf(TIERS[k][0]));X.fillStyle=deg>=TIERS[k][0]?TIERS[k][2]:hex(TIERS[k][2],.4);X.fillRect(cx-20,y,5,2)}
   X.shadowColor=tc;X.shadowBlur=12;X.fillStyle='#ffffff';X.fillRect(cx-2,cy-2,4,4);X.shadowBlur=0;meterLabel(deg,cy,tc)}
  X.restore()}
+
+// ---- particle fire (low-res), shared by Flamethrower ----
+let FP=[];
+function fireStep(dt,wallL,wallR){const k=dt*60;FP=FP.filter(p=>(p.age+=dt)<p.life);for(const p of FP){p.vx*=Math.pow(.965,k);p.vy=p.vy*Math.pow(.965,k)-.018*k;p.x+=p.vx*k;p.y+=p.vy*k;p.r+=p.gr*dt;
+  if(p.x>wallR&&p.vx>0){p.x=wallR;p.vx*=-.15;p.vy+=(Math.random()-.5)*3.2;p.gr*=1.6}if(p.x<wallL&&p.vx<0){p.x=wallL;p.vx*=-.15;p.vy+=(Math.random()-.5)*3.2;p.gr*=1.6}}}
+const FCOL=['#fffbe8','#ffe9a0','#ffc65a','#ff9a3a','#f06a1e','#c8401a','#8a2814'];
+function fireDraw(){FP.sort((a,b)=>b.age/b.life-a.age/a.life);for(const p of FP){const q=p.age/p.life,r=p.r,r2=r*r;
+  if(q>.72){const a=.32*(1-(q-.72)/.28);for(let y=-Math.ceil(r);y<=r;y++)for(let x=-Math.ceil(r);x<=r;x++)if(x*x+y*y<=r2)blendPx(p.x+x,p.y+y,'#241e28',a);continue}
+  const col=FCOL[Math.min(FCOL.length-1,Math.floor(q/.72*FCOL.length))];for(let y=-Math.ceil(r);y<=r;y++)for(let x=-Math.ceil(r);x<=r;x++){const d=x*x+y*y;if(d<=r2){px(p.x+x,p.y+y,d<r2*.3&&q<.4?FCOL[Math.max(0,FCOL.indexOf(col)-1)]:col)}}}}
+const GARG=['....hh..........','...hGGh.........','..hGGGGhhhh.....','.hGGgGGGGGGhh...','hGGeeGGGGGGGGh..','hGgeEGGGGGGgGGh.','hGGGGGGgGGGGGGGh','hGGgGGGGGGGmmmmh','.hGGGGGGGgm.....','.hGGGgGGGGGtttth','..hGGGGGGGgGGh..','...hhhhhhhhhh...'];
+SC.E4={cap:'Flamethrower · stone gargoyles wake, their eyes catch, and they breathe a billowing jet of fire that splashes off the far wall, leaving smoke and heat haze.',loop:3.6,
+ init(){const b=buf(LW,LH);target(b);seed=11;interior(DUN,GLASS_A,[[LW/2,26,26,72]]);this.g=[[0,140,1,0],[LW,236,-1,1.8]];
+  this.g.forEach(([x,y,s])=>{const rows=s>0?GARG:GARG.map(flipRow),x0=s>0?0:LW-32;px(s>0?0:LW-22,y+18,'#3a4c70',22,6);px(s>0?0:LW-18,y+24,'#26324e',18,4);spr(rows,x0,y-12,{h:'#14141e',G:'#5e5e78',g:'#46465c',e:'#2a1a14',E:'#3a2a20',m:'#0a0a10',t:'#c8c8d0'},2)});
+  floor(LH-20,'#1e2840','#141c30');target();this.b=b},
+ frame(t,dt){FB.set(this.b.d);const lp=this.loop;let firing=[];
+  for(const [x,y,s,o] of this.g){const u=((t-o)%lp+lp)%lp,mx=s>0?32:LW-32,my2=y+3;const charge=cl(u/.5),on=u>.5&&u<1.75;
+   const ex=s>0?8:LW-10,ey=y-2;px(ex,ey,charge>.05&&u<2.2?(u<.5?lerpHex('#3a2a20','#ffb43c',charge):'#ffe9a0'):'#3a2a20',2,2);
+   if(u<.5&&Math.random()<dt*25)spawn({x:(mx+s*(20+Math.random()*30))*PX,y:(my2+(Math.random()-.5)*20)*PX,vx:-s*3,vy:(Math.random()-.5),col:'#ff8a2a',life:.25,len:4});
+   if(on){const ramp=cl((u-.5)/.12);for(let i=0;i<Math.round(34*ramp*dt*60/1.8);i++){const a=(Math.random()-.5)*(.14+.1*Math.random()),sp=5+Math.random()*1.6;FP.push({x:mx,y:my2+(Math.random()-.5)*2,vx:s*Math.cos(a)*sp,vy:Math.sin(a)*sp,r:1+Math.random(),gr:5+Math.random()*4,age:0,life:.75+Math.random()*.45})}
+    if(Math.random()<dt*50)spawn({x:mx*PX,y:my2*PX,vx:s*(6+Math.random()*4),vy:(Math.random()-.5)*1.5,g:.02,col:Math.random()<.5?'#fff2c0':'#ffb43c',life:.6,len:7,drag:.985});
+    if(u<.62)shake=4}
+   firing.push([x,y,s,u,on,mx,my2])}
+  fireStep(dt,14,LW-14);fireDraw();
+  beginLight('rgb(34,34,68)');light(W/2,100,120,'#6a7cff',.3);
+  for(const [x,y,s,u,on,mx,my2] of firing){light((s>0?18:LW-18)*PX,(y)*PX,90,'#8a9ac8',.5);if(on)light((s>0?18:LW-18)*PX,y*PX,120,'#ffa050',.8);const e=cl(u/.5)*(u<2.2?1:0);glow((s>0?9:LW-9)*PX,(y-1)*PX,14*e,'#ff8a2a',.9*e);if(on)glow(mx*PX,my2*PX,40,'#fff0c0',.8)}
+  let n=0;for(const p of FP){const q=p.age/p.life;if(q<.5&&(n++%6===0)){light(p.x*PX,p.y*PX,70+p.r*6,'#ffa050',.4*(1-q));glow(p.x*PX,p.y*PX,p.r*PX*2.6,'#ff9a3a',.22*(1-q))}}
+  stepP(dt);shake=Math.max(0,shake-dt*16);compose(.72);
+  for(const f of firing)if(f[4]||f[3]<2.4)haze(f[1]-40,f[1]+40,1.3,t);
+  const v=t%lp;banner('Gideon','Flamethrower','#ff8a2a',60,H*.82,cl((v-.6)*5),1+.12*(1-ease(cl((v-.6)*5))));hud(2600)}};
+// ---- Flare: a signal flare launches from the lampstand, bursts and hangs, lighting the nave as it sinks ----
+SC.E2={cap:'Flare · a signal flare streaks up from the lampstand, bursts, and hangs in the air, throwing pink-red light across the nave as it slowly sinks and drips sparks.',loop:4.4,
+ init(){const b=buf(LW,LH);target(b);seed=12;interior(DUN,GLASS_B,[[40,40,18,60],[LW-40,40,18,60],[40,170,18,60],[LW-40,170,18,60]]);floor(LH-26,'#1e2840','#141c30');this.lamps=lampstand(LW/2,LH-46);target();this.b=b;this.pop=-1},
+ frame(t,dt){const lp=this.loop,u=t%lp,n=Math.floor(t/lp);FB.set(this.b.d);const ox=W/2,oy=(LH-48)*PX;
+  const up=ease(cl((u-.1)/.7)),fy=u<.8?oy+(130-oy)*up:130+(u-.8)*26,fx=ox+(u>.8?Math.sin((u-.8)*1.6)*30:0),hang=u>.8?cl(1-(u-.8)/(lp-1))+.15:0;
+  if(u>.1&&u<.8&&Math.random()<dt*90)spawn({x:fx+(Math.random()-.5)*3,y:fy,vx:(Math.random()-.5)*.6,vy:1+Math.random(),g:.03,col:Math.random()<.5?'#ffd0d8':'#ff6a7a',life:.5,len:4});
+  if(u>.8&&this.pop!==n){this.pop=n;flash=.45;flashCol='#ff8a9a';for(let i=0;i<60;i++){const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*4;spawn({x:fx,y:fy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:.06,drag:.97,col:Math.random()<.4?'#ffffff':'#ff7a8a',life:.9+Math.random()*.8,len:6})}}
+  if(u>.8){if(Math.random()<dt*20)spawn({x:fx+(Math.random()-.5)*6,y:fy+4,vx:(Math.random()-.5)*.4,vy:.5,g:.08,col:'#ffb0b8',life:1.2,len:5});
+   for(let i=0;i<14;i++){const sy=fy/PX-4-i*3,sx=fx/PX+Math.sin(t*2+i*.4)*i*.6;blendPx(sx,sy,'#8a8090',.22*(1-i/14));blendPx(sx+1,sy,'#8a8090',.18*(1-i/14))}}
+  flash=Math.max(0,flash-dt*2.5);
+  beginLight(u<.8?'rgb(34,34,70)':'rgb(22,20,48)');this.lamps.forEach(([x,y],i)=>{light(x*PX,y*PX,40,'#ffb44a',.5);glow(x*PX,y*PX-3,4,'#ffe9a0',1)});
+  const fl=1+.12*Math.sin(t*23)+.08*Math.sin(t*37);
+  if(u>.1&&u<.8){light(fx,fy,110,'#ff6a7a',.8);glow(fx,fy,14,'#ffffff',1);beam(fx,fy,ox,Math.min(oy,fy+160),[[5,'#ff6a7a',.3,.3],[1.5,'#ffd0d8',.6,.3]])}
+  if(u>.8){const I=hang*fl;light(fx,fy,420*I,'#ff4a6a',.9);light(fx,fy,160*I,'#ffd0d8',.7);glow(fx,fy,40*I,'#ff6a8a',.6);glow(fx,fy,12,'#ffffff',1);
+   beam(fx-120*I,fy,fx+120*I,fy,[[10,'#ff6a8a',.18,.2],[3,'#ffd0d8',.35,.2]]);beam(fx,fy-90*I,fx,fy+90*I,[[6,'#ff6a8a',.1,.2]]);[[.35,9],[.6,5],[-.3,7]].forEach(([k,r])=>{G.strokeStyle=hex('#ff9aaa',.25*I);G.lineWidth=1.5;G.beginPath();G.arc(fx+(W/2-fx)*k*2,fy+(H/2-fy)*k*2,r,0,7);G.stroke()})}
+  stepP(dt);compose(.8);const a=cl((u-.95)*5);banner('Lazarus','Flare','#ff7a8a',20,H*.62,a*(u<lp-.3?1:(lp-u)/.3),1+.12*(1-ease(cl((u-.95)*5))));hud(500)}};
+// ---- Firebrand: lightning cracks outside, then the wall torches light one after another up the nave ----
+SC.E3={cap:'Firebrand · lightning cracks outside the window, then the wall torches catch one after another, climbing the nave in a chain of whooshing fire.',loop:4.6,
+ init(){const b=buf(LW,LH);target(b);seed=13;interior(DUN,GLASS_A,[[LW/2,24,30,80]]);floor(LH-20,'#1e2840','#141c30');
+  this.t=[];for(let i=0;i<8;i++){const side=i%2?1:-1,x=LW/2+side*58,y=LH-60-i*34;px(x-2,y,'#5a4030',5,2);px(x,y+2,'#3a2a20',1,8);px(x-1,y-3,'#2a1a14',3,3);this.t.push([x,y-3])}target();this.b=b;this.hit=-1;this.lit=[]},
+ frame(t,dt){const lp=this.loop,u=t%lp,n=Math.floor(t/lp);FB.set(this.b.d);
+  if(u>.35&&this.hit!==n){this.hit=n;flash=.4;flashCol='#c8d8ff';shake=6;this.bolt=[];let x=LW/2+(Math.random()-.5)*10;for(let y=22;y<=104;y+=4){x+=(Math.random()-.5)*7;this.bolt.push([x,y])}this.lit=this.t.map(()=>-1)}
+  const ign=this.t.map((_,i)=>u-(.75+i*.2));
+  this.t.forEach(([x,y],i)=>{const a=ign[i];if(a>0){if(this.lit[i]!==n){this.lit[i]=n;for(let k=0;k<22;k++){const an=-Math.PI/2+(Math.random()-.5)*2.6,sp=1+Math.random()*3.5;spawn({x:x*PX,y:y*PX,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,g:.05,drag:.97,col:Math.random()<.4?'#fff0c0':'#ff9a3a',life:.7+Math.random()*.5,len:5})}}
+    const big=1+1.6*Math.exp(-a*5);flame(x,y,10*big,6*big,FIRE,t*1.4+i)}});
+  beginLight('rgb(26,26,56)');const lf=u>.35&&u<.65?1-(u-.35)/.3:0;
+  if(lf>0)light(W/2,120,300,'#a8c0ff',.7*lf);
+  this.t.forEach(([x,y],i)=>{const a=ign[i];if(a>0){const f=(.9+.1*Math.sin(t*9+i))*(1+.8*Math.exp(-a*5));light(x*PX,y*PX-8,120*f,'#ff8a3a',.9);glow(x*PX,y*PX-10,18*f,'#ffd27a',.5)}});
+  if(lf>0&&this.bolt){for(const [w,col,al] of [[10,'#6a8aff',.35],[4,'#c8d8ff',.7],[1.5,'#ffffff',1]]){G.strokeStyle=hex(col,al*lf);G.lineWidth=w;G.beginPath();this.bolt.forEach(([x,y],i)=>i?G.lineTo(x*PX,y*PX):G.moveTo(x*PX,y*PX));G.stroke()}}
+  stepP(dt);shake=Math.max(0,shake-dt*14);flash=Math.max(0,flash-dt*3);compose(.75);
+  const last=ign[ign.length-1];banner('Nehemiah','Firebrand','#ff9a3a',40,H*.5,cl(last*4)*(u<lp-.3?1:(lp-u)/.3),1+.14*(1-ease(cl(last*4))));hud(1200)}};
 
 // ---------- runner ----------
 let cur=null,curK='',t0=0,last=0,paused=false;const cap=document.getElementById('cap'),toastEl=document.getElementById('toast'),foundEl=document.getElementById('found');
@@ -405,7 +451,7 @@ function renderFound(){const ks=Object.keys(FOUND);foundEl.innerHTML=ks.length?'
 let toastT=0;function toast(msg,col,sub){toastEl.innerHTML=`<b style="color:${col}">${msg}</b>${sub?`<small>${sub}</small>`:''}`;toastEl.style.borderColor=col;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),2600)}
 function found(name,r,sx,sy){const [rn,col]=RAR[r];const isNew=!FOUND[name];FOUND[name]=FOUND[name]||{r,n:0};FOUND[name].n++;try{localStorage.setItem('lampFinds',JSON.stringify(FOUND))}catch(e){}renderFound();
   toast((isNew?'New icon: ':'Caught again: ')+name,col,rn+' rarity');for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,sp=1+Math.random()*3;spawn({x:sx,y:sy+(cur.cam||0)*PX,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,drag:.94,col:i%3?col:'#ffffff',life:.9,len:4})}if(r>=5){flash=.35;flashCol=col}}
-function go(k){cur=SC[k];curK=k;P=[];shake=0;flash=0;paused=false;if(!cur.ready){cur.init();cur.ready=1}else if(cur.reset)cur.reset();if(cur.trail)cur.trail=[];cur.fired=-1;cur.hit=-1;cur.door=-1;t0=performance.now();last=t0;cap.textContent=cur.cap;
+function go(k){cur=SC[k];curK=k;P=[];shake=0;flash=0;paused=false;if(!cur.ready){cur.init();cur.ready=1}else if(cur.reset)cur.reset();if(cur.trail)cur.trail=[];cur.fired=-1;cur.hit=-1;cur.door=-1;cur.pop=-1;FP=[];t0=performance.now();last=t0;cap.textContent=cur.cap;
   document.querySelectorAll('button[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===k));document.getElementById('pause').style.display=cur.click?'':'none';document.getElementById('pause').textContent='Pause climb';foundEl.style.display=cur.click?'':'none';history.replaceState(null,'','#'+k)}
 document.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>go(b.dataset.s));
 document.getElementById('replay').onclick=()=>go(curK);document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume climb':'Pause climb'};
