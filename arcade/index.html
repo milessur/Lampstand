@@ -715,8 +715,9 @@ function lookup(p, text) {
   const x = norm(text); if (!x) return {};
   const hit = p._i.get(x); if (hit) return {hit};
   let best = null, bd = 99;
-  const xt = x.split(' ');
+  const xt = x.split(' '), dig = t => (t.match(/\d+/g) || []).join(''), xd = dig(x);
   for (const [k, e] of p._i) {
+    if (dig(k) !== xd) continue;
     const L = Math.max(k.length, x.length), lim = L <= 4 ? 0 : L <= 7 ? 1 : L <= 12 ? 2 : 3;
     let d = lev(k, x);
     if (d > lim && x.length >= 4 && (k.startsWith(x) || (k.length >= 4 && k.split(' ').every(t => xt.includes(t))))) d = lim;
