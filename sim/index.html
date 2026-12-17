@@ -22,6 +22,7 @@ canvas{height:100%;max-width:100vw;aspect-ratio:360/740;image-rendering:auto;cur
 <div id="bar">
  <div class="row"><span class="lab">Climber</span><button data-s="B">B · Flame climb (full tower)</button><button data-s="A">A · old</button><button data-s="C">C · old</button><button id="pause">Pause climb</button><button id="replay">Replay</button></div>
  <div class="row"><span class="lab">Effects</span><button data-s="E1">Spark</button><button data-s="E4">Flamethrower</button><button data-s="E5">Fiery Furnace</button><button data-s="E6">Pillar of Fire</button></div>
+ <div class="row"><span class="lab">Side bar</span><button data-m="glass">Stained glass</button><button data-m="rope">Bell rope</button><button data-m="ladder">Jacob's ladder</button><button data-m="map">Church map</button><button data-m="old">Old line</button></div>
  <div id="cap"></div>
  <div id="found" class="row"></div>
 </div>
@@ -84,7 +85,7 @@ function text(t,x,y,size,col,align='center',wt=700,shadow){X.font=`${wt} ${size}
 function banner(ans,tier,col,pts,y,a=1,sc=1){if(a<=0)return;X.save();X.globalAlpha=Math.min(1,a);X.translate(W/2,y);X.scale(sc,sc);X.translate(-W/2,-y);
   X.fillStyle='rgba(8,6,16,.72)';X.fillRect(30,y-34,W-60,78);X.strokeStyle=col;X.lineWidth=2;X.strokeRect(31,y-33,W-62,76);
   text(tier.toUpperCase(),W/2,y-16,13,col,'center',700);text(ans,W/2,y+10,26,'#fff7e6','center',700,'rgba(0,0,0,.6)');text('+'+pts,W-46,y-16,13,col,'right');X.restore()}
-function hud(deg){text(Math.round(deg).toLocaleString()+'°',18,24,18,'#ffe7b0','left');X.fillStyle='rgba(255,255,255,.12)';X.fillRect(W-26,40,6,H-120);const f=Math.min(1,Math.log(1+deg)/Math.log(7001));X.fillStyle='#ffb43c';X.fillRect(W-26,40+(H-120)*(1-f),6,(H-120)*f)}
+// (hud moved to side bar styles)
 // particles (screen space)
 let P=[];function spawn(o){P.push(Object.assign({vx:0,vy:0,g:0,life:1,age:0,len:5,size:2,drag:1},o))}
 function stepP(dt,off=0){const k=dt*60;P=P.filter(p=>(p.age+=dt)<p.life);for(const p of P){p.vx*=Math.pow(p.drag,k);p.vy=p.vy*Math.pow(p.drag,k)+p.g*k;p.x+=p.vx*k;p.y+=p.vy*k;const a=1-p.age/p.life;ember(p.x,p.y-off,p.vx,p.vy,p.col,p.len,p.size,a)}}
@@ -353,6 +354,50 @@ SC.B={cap:'B · Your flame climbs from the dark altar room through a big cut-awa
   return false}};
 
 
+// ---- side bar styles ----
+let METER=(()=>{try{return localStorage.getItem('lampMeter')||'glass'}catch(e){return 'glass'}})();
+const TIERS=[[0,'Spark','#ffb44a'],[300,'Flare','#7ad0ff'],[900,'Firebrand','#ff9a3a'],[2000,'Flamethrower','#ff5a3a'],[3800,'Fiery Furnace','#c88aff'],[6000,'Pillar of Fire','#fff2c0'],[7000]];
+const MT=64,MB=H-86,mf=d=>{d=Math.max(0,d);for(let k=0;k<6;k++){const lo=TIERS[k][0],hi=TIERS[k+1][0];if(d<hi)return (k+(d-lo)/(hi-lo))/6}return 1},my=f=>MB-(MB-MT)*f;
+function tierOf(d){let i=0;for(let k=0;k<6;k++)if(d>=TIERS[k][0])i=k;return i}
+function miniFlame(x,y,s,col){X.fillStyle=col;X.beginPath();X.moveTo(x,y-s*1.6);X.quadraticCurveTo(x+s,y-s*.2,x,y+s*.6);X.quadraticCurveTo(x-s,y-s*.2,x,y-s*1.6);X.fill();X.fillStyle='#fffbe8';X.beginPath();X.arc(x,y,s*.35,0,7);X.fill()}
+function meterLabel(d,y,col){const ti=tierOf(d);X.save();X.shadowColor='#000';X.shadowBlur=4;text(TIERS[ti][1].toUpperCase(),W-42,y,9,TIERS[ti][2],'right',700);X.restore()}
+function hud(deg){const t=now;text(Math.round(deg).toLocaleString()+'°',18,24,18,'#ffe7b0','left');const f=mf(deg),ti=tierOf(deg),tc=TIERS[ti][2],cy=my(f);
+ if(METER==='old'){X.fillStyle='rgba(255,255,255,.12)';X.fillRect(W-26,40,6,H-120);const ff=Math.min(1,Math.log(1+deg)/Math.log(7001));X.fillStyle='#ffb43c';X.fillRect(W-26,40+(H-120)*(1-ff),6,(H-120)*ff);return}
+ X.save();
+ if(METER==='glass'){ // a tall lancet window; each pane is a tier and lights up in its colour as you pass it
+  const x0=W-28,w=14;X.fillStyle='#1c1830';X.fillRect(x0-4,MT,w+8,MB-MT+4);X.beginPath();X.arc(x0+w/2,MT,w/2+4,Math.PI,0);X.fill();
+  X.fillStyle='#3a3458';X.fillRect(x0-4,MT,2,MB-MT+4);X.fillRect(x0+w+2,MT,2,MB-MT+4);
+  for(let k=0;k<6;k++){const ya=my(mf(TIERS[k+1][0])),yb=my(mf(TIERS[k][0])),col=TIERS[k][2];const top=k===5?MT-w/2:ya;
+   X.fillStyle=hex(col,.13);X.fillRect(x0,top,w,yb-top);
+   const lit=deg>=TIERS[k+1][0]?1:k===ti?(yb-cy)/(yb-ya):0;
+   if(lit>0){const fy=yb-(yb-top)*lit;X.shadowColor=col;X.shadowBlur=12;X.fillStyle=hex(col,.85);X.fillRect(x0,fy,w,yb-fy);X.shadowBlur=0;
+    X.fillStyle='rgba(0,0,0,.22)';for(let y=Math.ceil(fy/6)*6;y<yb;y+=6)X.fillRect(x0,y,w,1);X.fillRect(x0+w/2-.5,fy,1,yb-fy);
+    if(k===ti){X.fillStyle=hex('#ffffff',.6+.3*Math.sin(t*6));X.fillRect(x0,fy,w,2)}}
+   X.fillStyle='#0a0814';X.fillRect(x0-1,yb-1,w+2,3)}
+  X.fillStyle='#0a0814';X.fillRect(x0-1,MB,w+2,3);meterLabel(deg,cy,tc)}
+ else if(METER==='rope'){ // the bell rope: knots mark the tiers, your flame climbs it, the bell rings at the top
+  const rx=W-20;for(let y=MT+16;y<MB;y+=4){X.fillStyle=((y/4|0)%2)?'#c8a878':'#8a6a48';X.fillRect(rx-2+((y/4|0)%2),y,3,4)}
+  for(let k=1;k<6;k++){const y=my(mf(TIERS[k][0])),on=deg>=TIERS[k][0];X.fillStyle=on?'#e8d0a0':'#6a5038';X.fillRect(rx-4,y-3,8,6);X.fillStyle=on?TIERS[k][2]:hex(TIERS[k][2],.3);X.fillRect(rx+4,y-1,7,3);X.fillRect(rx+9,y+1,3,4);if(on){X.shadowColor=TIERS[k][2];X.shadowBlur=8;X.fillRect(rx+4,y-1,7,3);X.shadowBlur=0}}
+  const sw=f>=1?Math.sin(t*7)*.35:0;X.translate(rx,MT+4);X.rotate(sw);X.fillStyle='#b8862a';X.beginPath();X.moveTo(-6,12);X.quadraticCurveTo(-6,-2,0,-2);X.quadraticCurveTo(6,-2,6,12);X.lineTo(9,16);X.lineTo(-9,16);X.fill();X.fillStyle='#e8c56a';X.fillRect(-9,14,18,2);X.fillStyle='#6a4a1a';X.fillRect(-1,16,3,3);X.setTransform(S,0,0,S,0,0);
+  if(f>=1){X.strokeStyle=hex('#ffe9a0',.5*(.5+.5*Math.sin(t*7)));X.lineWidth=2;X.beginPath();X.arc(rx,MT+12,16+((t*30)%14),Math.PI*1.1,Math.PI*1.9);X.stroke()}
+  X.shadowColor=tc;X.shadowBlur=14;miniFlame(rx,cy,5,tc);X.shadowBlur=0;meterLabel(deg,cy,tc)}
+ else if(METER==='ladder'){ // Jacob's ladder: rungs light up beneath you, tier rungs are gold, angels' light at the top
+  const x0=W-30,w=16;const g=X.createRadialGradient(x0+w/2,MT,0,x0+w/2,MT,40);g.addColorStop(0,'rgba(255,240,200,.5)');g.addColorStop(1,'rgba(255,240,200,0)');X.fillStyle=g;X.fillRect(x0-40,MT-40,w+80,80);
+  X.fillStyle='#5a4030';X.fillRect(x0,MT,2,MB-MT);X.fillRect(x0+w-2,MT,2,MB-MT);
+  for(let y=MB-4;y>MT;y-=10){const lit=y>=cy;X.fillStyle=lit?'#ffd27a':'#4a3628';if(lit){X.shadowColor='#ffb44a';X.shadowBlur=6}X.fillRect(x0+2,y,w-4,2);X.shadowBlur=0}
+  for(let k=1;k<6;k++){const y=my(mf(TIERS[k][0])),on=deg>=TIERS[k][0];X.fillStyle=on?TIERS[k][2]:hex(TIERS[k][2],.35);if(on){X.shadowColor=TIERS[k][2];X.shadowBlur=10}X.fillRect(x0-2,y-1,w+4,4);X.shadowBlur=0}
+  X.fillStyle=hex('#ffffff',.7);for(let i=0;i<3;i++){const yy=MT+((t*20+i*40)%120);X.fillRect(x0+w/2-1,yy,2,2)}
+  X.shadowColor=tc;X.shadowBlur=14;miniFlame(x0+w/2,cy-4,5,tc);X.shadowBlur=0;meterLabel(deg,cy,tc)}
+ else if(METER==='map'){ // a minimap of the church: it fills with light up to your height
+  const cx=W-26;const st=[[.82,18],[.82,14],[.62,14],[.62,10],[.42,10],[.42,7],[.24,7],[.24,4],[.1,4],[0,0]];
+  const path=()=>{X.beginPath();X.moveTo(cx-18,MB);st.forEach(([q,w])=>X.lineTo(cx-w,MT+(MB-MT)*q));st.slice().reverse().forEach(([q,w])=>X.lineTo(cx+w,MT+(MB-MT)*q));X.lineTo(cx+18,MB);X.closePath()};
+  path();X.fillStyle='#120e22';X.fill();X.save();path();X.clip();const g=X.createLinearGradient(0,MB,0,cy);g.addColorStop(0,'#ff6a2a');g.addColorStop(1,tc);X.fillStyle=g;X.globalAlpha=.85;X.fillRect(cx-20,cy,40,MB-cy);X.globalAlpha=1;
+  X.fillStyle='rgba(0,0,0,.3)';for(let y=MB;y>MT;y-=8)X.fillRect(cx-20,y,40,1);X.fillStyle=hex('#ffffff',.7);X.fillRect(cx-20,cy,40,2);X.restore();
+  path();X.strokeStyle='#6a5a9a';X.lineWidth=2;X.stroke();X.fillStyle='#e8c56a';X.fillRect(cx-1,MT-14,2,12);X.fillRect(cx-4,MT-10,8,2);
+  for(let k=1;k<6;k++){const y=my(mf(TIERS[k][0]));X.fillStyle=deg>=TIERS[k][0]?TIERS[k][2]:hex(TIERS[k][2],.4);X.fillRect(cx-26,y,5,2)}
+  X.shadowColor=tc;X.shadowBlur=12;X.fillStyle='#ffffff';X.fillRect(cx-2,cy-2,4,4);X.shadowBlur=0;meterLabel(deg,cy,tc)}
+ X.restore()}
+
 // ---------- runner ----------
 let cur=null,curK='',t0=0,last=0,paused=false;const cap=document.getElementById('cap'),toastEl=document.getElementById('toast'),foundEl=document.getElementById('found');
 let FOUND={};try{FOUND=JSON.parse(localStorage.getItem('lampFinds')||'{}')}catch(e){}
@@ -367,6 +412,7 @@ document.getElementById('replay').onclick=()=>go(curK);document.getElementById('
 c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W,sy=(e.clientY-r.top)/r.height*H;if(cur.click){cur.click(sx,sy)}else go(curK)});
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;now=(ts-t0)/1000;if(cur)cur.frame(now,dt);requestAnimationFrame(loop)}
 window.SIM={go,step(k,tt,fps=30){go(k);P=[];let t=0;const d=1/fps;for(;t<tt;t+=d){now=t;cur.frame(t,d)}},cur:()=>cur};
+document.querySelectorAll('button[data-m]').forEach(b=>{b.classList.toggle('on',b.dataset.m===METER);b.onclick=()=>{METER=b.dataset.m;try{localStorage.setItem('lampMeter',METER)}catch(e){}document.querySelectorAll('button[data-m]').forEach(x=>x.classList.toggle('on',x===b))}});
 renderFound();
 Promise.all([document.fonts.load("700 20px 'Pixelify Sans'"),document.fonts.load("400 20px 'Pixelify Sans'")]).catch(()=>{}).then(()=>{const h=location.hash.slice(1);go(SC[h]?h:'B');if(!window.NOLOOP)requestAnimationFrame(loop)});
 
